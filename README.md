@@ -38,7 +38,7 @@ is tagged as either a table value or a value read off a named figure:
 | Kind of value | Datasheet source |
 |---|---|
 | R_DS(on) vs T_j | Fig. 6 |
-| Transfer curve | Fig. 4 |
+| Transfer curve | Fig. 7 |
 | Capacitances | Figs. 17/18 |
 | Gate charge | Fig. 12 |
 | Body diode | Fig. 9 |
