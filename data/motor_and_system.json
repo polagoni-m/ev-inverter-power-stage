@@ -1,0 +1,36 @@
+{
+  "motor": {
+    "name": "Traction IPMSM with parameters derived from the 2004 Toyota Prius THS II motor tests",
+    "source": "J. S. Hsu, C. W. Ayers, C. L. Coomer, R. H. Wiles et al., 'Report on Toyota/Prius Motor Torque-Capability, Torque-Property, No-Load Back EMF, and Mechanical Losses', ORNL/TM-2004/185, Oak Ridge National Laboratory (revised May 2007), https://www.osti.gov/biblio/885669",
+    "pole_pairs": {"value": 4, "src": "ORNL/TM-2004/185 p.7: 8-pole motor"},
+    "i_max_A_peak": {"value": 250, "src": "ORNL/TM-2004/185 p.7: 250 A amplitude for 400 N m"},
+    "t_peak_Nm_tested": {"value": 400, "src": "ORNL/TM-2004/185 p.7, Table 1"},
+    "p_rated_kW": {"value": 50, "src": "ORNL/TM-2004/185 Table 1"},
+    "n_max_rpm": {"value": 6000, "src": "ORNL/TM-2004/185 p.10 (back EMF measured up to 6000 rpm)"},
+    "t_pm_150A_Nm": {"value": 176, "src": "ORNL/TM-2004/185 p.9: synchronous (PM) torque amplitude at 150 A"},
+    "t_rel_150A_Nm": {"value": 120, "src": "ORNL/TM-2004/185 p.9: reluctance torque amplitude at 150 A"},
+    "emf_ll_peak_6000rpm_V": {"value": 850, "src": "ORNL/TM-2004/185 p.10: peak back EMF 850 V at 6000 rpm"},
+    "lambda_pm_Wb": {"value": 0.19556, "src": "derived: T_pm = 1.5 p lambda I  ->  176 / (1.5*4*150)"},
+    "lq_minus_ld_H": {"value": 0.0017778, "src": "derived: T_rel amplitude = 0.75 p (Lq-Ld) I^2  ->  120 / (0.75*4*150^2)"},
+    "ld_H": {"value": 0.0006, "src": "ASSUMPTION: not published in the cited report; chosen so the 6000 rpm point is reachable on a 500 V bus within 250 A (needs Ld >= 0.32 mH)"},
+    "rs_ohm": {"value": 0.03, "src": "ASSUMPTION: not published in the cited report; order of magnitude for a 50 kW class traction winding"},
+    "j_kgm2": {"value": 0.05, "src": "ASSUMPTION: rotor plus reflected driveline inertia, used only for the speed-loop demonstration"},
+    "b_Nms": {"value": 0.005, "src": "ASSUMPTION"},
+    "saturation": "not modelled (ORNL notes torque saturation above about 200 A)"
+  },
+  "system": {
+    "vdc_nom_V": {"value": 800, "src": "design choice (800 V class platform)"},
+    "vdc_range_V": {"value": [550, 850], "src": "design choice"},
+    "vdc_ov_trip_V": {"value": 900, "src": "design choice (75 % of the 1200 V rating)"},
+    "fsw_Hz": {"value": 20000, "src": "design choice"},
+    "dead_time_s": {"value": 2.5e-7, "src": "design choice, justified in docs/gate_driver_and_module.md"},
+    "n_parallel": {"value": 3, "src": "design choice: three C3M0016120K per switch position, 18 devices"},
+    "rg_ext_ohm": {"value": 2.5, "src": "design choice: equals the datasheet test condition"},
+    "t_coolant_C": {"value": 65, "src": "ASSUMPTION: typical water-glycol inlet temperature"},
+    "rth_cf_K_W": {"value": 0.35, "src": "ASSUMPTION: case to coolant per discrete device (insulating pad + cold plate)"},
+    "tj_limit_C": {"value": 150, "src": "design choice (25 K below the 175 C rating)"},
+    "c_dc_F": {"value": 0.0005, "src": "design choice, checked in results/dc_link_sizing.json"},
+    "l_bat_H": {"value": 2e-5, "src": "ASSUMPTION: battery cable and contactor inductance"},
+    "r_bat_ohm": {"value": 0.05, "src": "ASSUMPTION: battery pack internal resistance"}
+  }
+}

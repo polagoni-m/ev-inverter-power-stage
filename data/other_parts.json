@@ -1,0 +1,103 @@
+{
+  "C3M0015065K": {
+    "use": "650 V device for the 3-level ANPC trade study",
+    "vendor": "Wolfspeed",
+    "datasheet": {
+      "revision": "Rev. 9",
+      "date": "September 2024",
+      "url": "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0015065K_data_sheet.pdf"
+    },
+    "vds_max_V": 650,
+    "rds_on_25C_ohm": 0.015,
+    "rds_on_175C_ohm": 0.02,
+    "eon_uJ": 252,
+    "eoff_uJ": 180,
+    "e_cond": "VDS=400 V, ID=55.8 A, RG(ext)=2.5 ohm, L=36 uH, Tj=175 C, FWD = body diode (table p.2)",
+    "test_V": 400,
+    "test_A": 55.8,
+    "rth_jc_K_W": 0.35,
+    "vsd_27p9A_175C_V": 4.2,
+    "qg_nC": 188
+  },
+  "FS03MR12A6MA1LB": {
+    "use": "power-module comparison (HybridPACK Drive six-pack, CoolSiC)",
+    "vendor": "Infineon",
+    "datasheet": {
+      "revision": "Revision 1.00",
+      "date": "2021-03-23",
+      "url": "https://www.farnell.com/datasheets/3257213.pdf"
+    },
+    "vds_max_V": 1200,
+    "id_nom_A": 400,
+    "rds_on_25C_ohm": 0.00275,
+    "rds_on_150C_ohm": 0.00455,
+    "eon_mJ_25C": 19.48,
+    "eoff_mJ_25C": 17.61,
+    "e_cond": "ID=400 A, VDS=600 V, RG=5.1 ohm, VGS=-5/+15 V, L_sigma=20 nH",
+    "rth_jf_K_W": 0.1,
+    "rth_jf_note": "junction to cooling fluid per MOSFET, 10 dm3/min 50/50 water-glycol, TF=60 C",
+    "ls_module_nH": 8.5,
+    "qg_uC": 1.32,
+    "tvj_op_max_C": 150,
+    "tsc_us": 3,
+    "isc_A_25C": 5300,
+    "sc_cond": "VDD=800 V, VGS=-5/+15 V, RG=5.1 ohm",
+    "creepage_terminal_heatsink_mm": 9.0,
+    "clearance_terminal_heatsink_mm": 4.5,
+    "mass_g": 720
+  },
+  "UCC21750": {
+    "use": "isolated single-channel SiC gate driver used as the reference for the gate-driver requirements",
+    "vendor": "Texas Instruments",
+    "datasheet": {
+      "revision": "SLUSD78C",
+      "date": "revised January 2023",
+      "url": "https://www.ti.com/lit/ds/symlink/ucc21750.pdf"
+    },
+    "cmti_min_V_per_ns": 150,
+    "peak_drive_A": 10,
+    "desat_threshold_V": [
+      8.5,
+      9.15,
+      9.8
+    ],
+    "desat_leading_edge_blank_ns": 200,
+    "desat_deglitch_ns": [
+      50,
+      140,
+      230
+    ],
+    "desat_to_outl_ns_typ_max": [
+      200,
+      300
+    ],
+    "soft_turnoff_mA": [
+      250,
+      400,
+      570
+    ],
+    "miller_clamp_threshold_V_above_VEE": [
+      1.5,
+      2.0,
+      2.5
+    ],
+    "miller_clamp_on_delay_ns_typ_max": [
+      15,
+      50
+    ],
+    "tpd_ns": [
+      60,
+      90,
+      130
+    ],
+    "pwd_max_ns": 30,
+    "viso_Vrms": 5700,
+    "part_to_part_skew_max_ns": 30,
+    "miller_clamp_current_A": 4,
+    "miller_clamp_rdson_ohm": 0.6,
+    "driver_rise_fall_10nF_ns": [
+      33,
+      27
+    ]
+  }
+}

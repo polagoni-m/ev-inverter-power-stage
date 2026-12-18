@@ -1,0 +1,104 @@
+{
+  "part": "C3M0016120K",
+  "vendor": "Wolfspeed",
+  "description": "1200 V, 16 mOhm SiC MOSFET, TO-247-4 (Kelvin source)",
+  "datasheet": {
+    "title": "C3M0016120K Silicon Carbide Power MOSFET data sheet",
+    "revision": "Rev. 5",
+    "date": "November 2025",
+    "url": "https://assets.wolfspeed.com/uploads/2024/01/Wolfspeed_C3M0016120K_data_sheet.pdf"
+  },
+  "notes": "src = 'table' means the typical value printed in the datasheet tables; src = 'plot' means read by eye off the named figure (about +-3 % of full scale). Plot readings are approximate.",
+  "ratings": {
+    "vds_max_V": {"value": 1200, "src": "table p.1"},
+    "vgs_max_transient_V": {"value": [-8, 19], "src": "table p.1"},
+    "vgs_op_V": {"value": [-4, 15], "src": "table p.1"},
+    "id_cont_25C_A": {"value": 125, "src": "table p.1"},
+    "id_cont_100C_A": {"value": 90, "src": "table p.1"},
+    "tj_max_C": {"value": 175, "src": "table p.1"},
+    "creepage_ds_mm": {"value": 8, "src": "features p.1"}
+  },
+  "static": {
+    "vth_V": {"value": 2.5, "cond": "VDS=VGS, ID=22 mA, 25 C", "src": "table p.2"},
+    "vth_175C_V": {"value": 2.1, "src": "table p.2"},
+    "rds_on_25C_ohm": {"value": 0.016, "cond": "VGS=15 V, ID=80 A", "src": "table p.2"},
+    "rds_on_max_25C_ohm": {"value": 0.022, "src": "table p.2"},
+    "rds_on_175C_ohm": {"value": 0.029, "src": "table p.2"},
+    "gfs_S": {"value": 54, "cond": "VDS=20 V, ID=80 A", "src": "table p.2"},
+    "rg_int_ohm": {"value": 2.6, "src": "table p.2"}
+  },
+  "rds_on_vs_tj": {
+    "src": "plot Fig. 6 (VGS=15 V, ID=80.28 A); 25 C and 175 C anchored to table p.2",
+    "tj_C":     [-50, -25, 0, 25, 50, 75, 100, 125, 150, 175],
+    "rds_mohm": [15.6, 15.3, 15.4, 16.0, 17.0, 18.6, 20.6, 23.0, 25.8, 29.0]
+  },
+  "transfer_25C": {
+    "src": "plot Fig. 7 (VDS=20 V, Tj=25 C)",
+    "vgs_V": [6.0, 6.85, 8.05, 8.65, 9.2, 9.85],
+    "id_A":  [25, 50, 100, 150, 200, 250]
+  },
+  "capacitance": {
+    "ciss_1000V_pF": {"value": 6922, "src": "table p.2"},
+    "coss_1000V_pF": {"value": 231, "src": "table p.2"},
+    "crss_1000V_pF": {"value": 13, "src": "table p.2"},
+    "eoss_1000V_uJ": {"value": 127, "src": "table p.2 / Fig. 16"},
+    "eoss_800V_uJ": {"value": 85, "src": "plot Fig. 16"},
+    "curve_src": "plot Fig. 17 (0-200 V) and Fig. 18 (0-1200 V)",
+    "vds_V":    [0,    10,   25,   50,  100, 200, 400, 800, 1000],
+    "coss_pF":  [7000, 2000, 1100, 750, 520, 370, 300, 240, 231],
+    "crss_pF":  [2300, 80,   42,   28,  21,  16,  14,  13,  13]
+  },
+  "gate_charge": {
+    "src": "table p.2 (VDS=800 V, VGS=-4/15 V, ID=80 A) and plot Fig. 12",
+    "qgs_nC": 70, "qgd_nC": 65, "qg_nC": 223,
+    "plateau_start_V": {"value": 5.7, "src": "plot Fig. 12"},
+    "plateau_end_V": {"value": 8.0, "src": "plot Fig. 12"}
+  },
+  "switching_energy_vs_id": {
+    "src": "plot Fig. 23 (600 V) and Fig. 24 (800 V): Tj=25 C, RG(ext)=2.5 ohm, VGS=-4/+15 V, FWD = C3M0016120K body diode, L=59 uH",
+    "id_A":            [20,   40,   50,   60,   80,   100,  120,  140,  150],
+    "eon_800V_mJ":     [0.47, 0.82, 1.02, 1.22, 1.66, 2.17, 2.72, 3.30, 3.70],
+    "eoff_800V_mJ":    [0.11, 0.24, 0.32, 0.42, 0.66, 0.96, 1.32, 1.72, 1.95],
+    "id600_A":         [20,   50,   100,  150],
+    "eon_600V_mJ":     [0.31, 0.66, 1.46, 2.52],
+    "eoff_600V_mJ":    [0.07, 0.21, 0.67, 1.40]
+  },
+  "switching_energy_vs_rg": {
+    "src": "plot Fig. 25: Tj=25 C, 800 V, 80.28 A, FWD = C3M0016120K",
+    "rg_ext_ohm": [2.5, 5, 10, 15, 20],
+    "eon_mJ":     [1.67, 2.00, 2.67, 3.34, 4.02],
+    "eoff_mJ":    [0.69, 0.96, 1.50, 2.06, 2.61]
+  },
+  "switching_energy_vs_tj": {
+    "src": "plot Fig. 26 (800 V, 80.28 A, RG(ext)=2.5 ohm, FWD = C3M0016120K); 175 C values match table p.2 body-diode rows (Eon 2552 uJ, Eoff 788 uJ, L=135 uH)",
+    "tj_C":    [25,   175],
+    "eon_mJ":  [1.65, 2.552],
+    "eoff_mJ": [0.68, 0.788]
+  },
+  "switching_times_rg2p5": {
+    "src": "table p.2 (800 V, 80 A, RG(ext)=2.5 ohm)",
+    "td_on_ns": 19, "tr_ns": 40, "td_off_ns": 62, "tf_ns": 13
+  },
+  "switching_times_vs_rg": {
+    "src": "plot Fig. 27 (800 V, 80.28 A, 25 C)",
+    "rg_ext_ohm": [2.5, 20],
+    "td_off_ns":  [62, 203],
+    "tf_ns":      [13, 45]
+  },
+  "body_diode": {
+    "vsd_40A_25C_V": {"value": 4.9, "cond": "VGS=-4 V", "src": "table p.3"},
+    "vsd_40A_175C_V": {"value": 4.4, "cond": "VGS=-4 V", "src": "table p.3"},
+    "curve_src": "plot Fig. 9 (VGS=-4 V, 25 C)",
+    "isd_A": [50, 100, 150, 200, 250],
+    "vsd_V": [5.2, 6.1, 6.9, 7.6, 8.3],
+    "qrr_80A_nC": {"value": 1665, "cond": "800 V, 5180 A/us, 175 C", "src": "table p.3"},
+    "irrm_80A_A": {"value": 82, "src": "table p.3"}
+  },
+  "thermal": {
+    "rth_jc_K_W": {"value": 0.23, "src": "table p.3"},
+    "zth_single_pulse_src": "plot Fig. 21 (single pulse curve)",
+    "t_s":     [1e-6,   1e-5,   1e-4,  1e-3,  1e-2,  1e-1],
+    "zth_K_W": [0.0027, 0.0052, 0.021, 0.056, 0.150, 0.225]
+  },
+  "short_circuit_withstand": "not specified in this data sheet"
+}
