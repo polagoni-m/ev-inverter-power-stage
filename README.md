@@ -116,6 +116,10 @@ Double-pulse simulation at 800 V / 80 A ([`overshoot_dvdt_vs_rg_lloop.csv`](resu
 | 10 ohm | 20 nH | 936 V | 33 V/ns | 5.0 A/ns |
 | 20 ohm | 20 nH | 885 V | 19 V/ns | 2.9 A/ns |
 
+The dv/dt is the 20-80 % slope of V_DS and is affected by ringing on the edge, so it is not
+monotonic in the loop inductance: at 2.5 ohm it is 75 / 74 / 99 / 40 / 156 V/ns for
+5 / 10 / 20 / 40 / 60 nH.
+
 Other ngspice studies:
 
 - **Gate ringing** ([`gate_ringing_map.csv`](results/spice/gate_ringing_map.csv)): only R_G,ext = 0 ohm with a gate loop of 20 nH or more goes below the -8 V limit (-8.19 V at 20 nH, -10.6 V at 40 nH).

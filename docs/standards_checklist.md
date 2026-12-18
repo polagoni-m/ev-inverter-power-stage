@@ -14,7 +14,7 @@ from the licensed standard.
 | A2 | Pollution degree of the power board micro-environment | 4.6 | assume PD2 (coated board in a sealed housing); to be confirmed | | open |
 | A3 | Clearance for the working and recurring peak voltage | 5.1 and Annex F (clearance tables) | recurring peak = 1039 V simulated (switching overshoot), above the DC working voltage | | open |
 | A4 | Creepage distance for the rms working voltage, material group by CTI | 5.2 and Annex F (creepage tables) | C3M0016120K package drain-source creepage 8 mm (data sheet); module FS03MR12A6MA1LB 9.0 mm creepage / 4.5 mm clearance terminal-to-heatsink | | open |
-| A5 | Solid insulation, including partial discharge for high-frequency / high dv/dt stress | 5.3, 6.1.3 (partial discharge test) | simulated switch-node dv/dt up to 99 V/ns at 2.5 ohm, 266 V/ns at 0 ohm (`overshoot_dvdt_vs_rg_lloop.csv`) | | open |
+| A5 | Solid insulation, including partial discharge for high-frequency / high dv/dt stress | 5.3, 6.1.3 (partial discharge test) | simulated switch-node dv/dt 99 V/ns at 2.5 ohm / 20 nH (156 V/ns at 60 nH), 266 V/ns at 0 ohm (`overshoot_dvdt_vs_rg_lloop.csv`) | | open |
 | A6 | Altitude correction of clearances | 5.1 and Annex A | vehicle operating altitude to be specified | | open |
 | A7 | Gate driver isolation barrier | (component standard: IEC 60747-17 / VDE 0884-17 for magnetic and capacitive isolators) | UCC21750: 5.7 kV_RMS 60 s withstand (data sheet SLUSD78C) | | open |
 
