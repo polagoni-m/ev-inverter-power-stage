@@ -1,0 +1,5 @@
+case,t_detect_ns,rg_off_ohm,i_peak_A,vds_peak_V,energy_J,within_3us_tsc
+"DESAT typ, soft turn-off",540,47.5,1625.85,948.358,0.408259,1
+"DESAT max, soft turn-off",730,47.5,1625.85,948.351,0.510292,1
+"DESAT typ, hard turn-off 2.5 ohm",540,2.5,1627.37,2256.87,0.327168,1
+"no protection until 3 us, hard turn-off",3000,2.5,1627.37,2256.85,1.64556,1

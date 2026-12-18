@@ -1,0 +1,5 @@
+case,vgs_off_V,miller_clamp,vgs_h_peak_V,vth_25C_V,vth_175C_V,id_l_peak_A,turn_on_energy_both_devices_mJ
+"-4 V off, no clamp",-4,0,0.605452,2.5,2.1,205.883,0.263912
+"0 V off, no clamp",0,0,5.07451,2.5,2.1,209.27,1.13829
+"0 V off, active Miller clamp",0,1,1.8928,2.5,2.1,207.639,0.722764
+"-4 V off, active Miller clamp",-4,1,-2.55413,2.5,2.1,205.869,0.263998

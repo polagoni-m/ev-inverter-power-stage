@@ -1,0 +1,151 @@
+{
+  "characterisation": {
+    "rds_on_80A_15V_mohm": 15.9995626875,
+    "rds_on_datasheet_mohm": 16.0,
+    "eoss_800V_model_uJ": 93.2142441893719,
+    "eoss_800V_datasheet_uJ": 85,
+    "eoss_1000V_model_uJ": 131.71743657786607,
+    "eoss_1000V_datasheet_uJ": 127,
+    "transfer_max_rel_err": 0.10867760000000004,
+    "coss_max_rel_err": 0.16091260367958582,
+    "crss_max_rel_err": 0.06202460993393011,
+    "body_diode_max_abs_err_V": 0.013984545000000459,
+    "qg_model_nC": 209.04531658462062,
+    "qg_datasheet_nC": 223,
+    "plateau_vgs_start_V": 6.50939196,
+    "plateau_vgs_end_V": 7.44724879,
+    "qgd_model_nC": 16.44999999999999,
+    "qgd_datasheet_nC": 65,
+    "plateau_datasheet_V": "5.7-8.0 (plot Fig. 12)"
+  },
+  "nominal_2p5ohm_20nH": {
+    "rg_ext_ohm": 2.5,
+    "l_loop_nH": 20.0,
+    "eon_mJ": 0.6501959030488937,
+    "eoff_mJ": 0.2834132814319019,
+    "vds_peak_V": 1039.4899,
+    "overshoot_V": 239.48990000000003,
+    "id_peak_on_A": 161.92745,
+    "dvdt_on_V_ns": 32.6982783505836,
+    "dvdt_off_V_ns": 99.3195030757372,
+    "didt_on_A_ns": 11.896261726809046,
+    "vgs_h_peak_V": -1.7294131
+  },
+  "eon_model_over_datasheet_rg": [
+    0.3903860371964742,
+    0.4646900458472363,
+    0.552543261488173,
+    0.5982889914266696,
+    0.625839915558447
+  ],
+  "eoff_model_over_datasheet_rg": [
+    0.41453921355742795,
+    0.540951249574095,
+    0.6406324628320753,
+    0.6836373936276404,
+    0.7082578592644565
+  ],
+  "gate_ringing_violations": [
+    {
+      "rg_ext_ohm": 0.0,
+      "l_gate_nH": 20.0,
+      "vgs_max_V": 18.038445,
+      "vgs_min_V": -8.1899129,
+      "exceeds_19V": 0,
+      "below_minus8V": 1
+    },
+    {
+      "rg_ext_ohm": 0.0,
+      "l_gate_nH": 40.0,
+      "vgs_max_V": 18.76413,
+      "vgs_min_V": -10.623041,
+      "exceeds_19V": 0,
+      "below_minus8V": 1
+    }
+  ],
+  "miller": [
+    {
+      "case": "-4 V off, no clamp",
+      "vgs_off_V": -4.0,
+      "miller_clamp": 0,
+      "vgs_h_peak_V": 0.60545161,
+      "vth_25C_V": 2.5,
+      "vth_175C_V": 2.1,
+      "id_l_peak_A": 205.88266,
+      "turn_on_energy_both_devices_mJ": 0.26391187174788816
+    },
+    {
+      "case": "0 V off, no clamp",
+      "vgs_off_V": 0.0,
+      "miller_clamp": 0,
+      "vgs_h_peak_V": 5.0745125,
+      "vth_25C_V": 2.5,
+      "vth_175C_V": 2.1,
+      "id_l_peak_A": 209.26966,
+      "turn_on_energy_both_devices_mJ": 1.1382923772151148
+    },
+    {
+      "case": "0 V off, active Miller clamp",
+      "vgs_off_V": 0.0,
+      "miller_clamp": 1,
+      "vgs_h_peak_V": 1.8928022,
+      "vth_25C_V": 2.5,
+      "vth_175C_V": 2.1,
+      "id_l_peak_A": 207.63895,
+      "turn_on_energy_both_devices_mJ": 0.7227636638205768
+    },
+    {
+      "case": "-4 V off, active Miller clamp",
+      "vgs_off_V": -4.0,
+      "miller_clamp": 1,
+      "vgs_h_peak_V": -2.5541347,
+      "vth_25C_V": 2.5,
+      "vth_175C_V": 2.1,
+      "id_l_peak_A": 205.86891,
+      "turn_on_energy_both_devices_mJ": 0.26399806449062985
+    }
+  ],
+  "dead_time_rg2p5": {
+    "min_edgeA_loss_mJ": 0.2689651910274574,
+    "edgeA_loss_0ns_mJ": 4.237933572346323,
+    "edgeA_bus_peak_0ns_A": 286.45016
+  },
+  "short_circuit": [
+    {
+      "case": "DESAT typ, soft turn-off",
+      "t_detect_ns": 540.0,
+      "rg_off_ohm": 47.5,
+      "i_peak_A": 1625.851,
+      "vds_peak_V": 948.358,
+      "energy_J": 0.40825940893942747,
+      "within_3us_tsc": 1
+    },
+    {
+      "case": "DESAT max, soft turn-off",
+      "t_detect_ns": 730.0,
+      "rg_off_ohm": 47.5,
+      "i_peak_A": 1625.851,
+      "vds_peak_V": 948.35052,
+      "energy_J": 0.5102924568885078,
+      "within_3us_tsc": 1
+    },
+    {
+      "case": "DESAT typ, hard turn-off 2.5 ohm",
+      "t_detect_ns": 540.0,
+      "rg_off_ohm": 2.5,
+      "i_peak_A": 1627.3732,
+      "vds_peak_V": 2256.8712,
+      "energy_J": 0.3271676861070533,
+      "within_3us_tsc": 1
+    },
+    {
+      "case": "no protection until 3 us, hard turn-off",
+      "t_detect_ns": 3000.0,
+      "rg_off_ohm": 2.5,
+      "i_peak_A": 1627.3732,
+      "vds_peak_V": 2256.8518,
+      "energy_J": 1.645564399697258,
+      "within_3us_tsc": 1
+    }
+  ]
+}
