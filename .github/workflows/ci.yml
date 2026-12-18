@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-spice:
+    # MATLAB/Simulink/Simscape cannot run here (licensed); the MATLAB tests run locally with
+    # R2026b and their summary is committed in results/matlab_test_results.txt.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ngspice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ngspice
+          ngspice -v | head -3 || true
+
+      - name: Install Python dependencies
+        run: python -m pip install numpy scipy matplotlib pytest ruff
+
+      - name: Lint
+        run: ruff check spice
+
+      - name: Unit tests (parsing, netlists, P1 SVPWM vectors, committed results, ngspice re-runs)
+        run: pytest -v
+
+      - name: Re-run every ngspice study into a scratch folder
+        run: |
+          python -m spice.invspice.studies --out "$RUNNER_TEMP/spice"
+          cat "$RUNNER_TEMP/spice/ngspice_version.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ngspice-results
+          path: ${{ runner.temp }}/spice

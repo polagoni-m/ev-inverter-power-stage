@@ -1,0 +1,16 @@
+[project]
+name = "ev-inverter-power-stage-spice"
+version = "0.1.0"
+description = "ngspice gate-loop / switching studies and result checks for the ev-inverter-power-stage MATLAB models"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["spice/tests"]
