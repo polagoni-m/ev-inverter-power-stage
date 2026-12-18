@@ -1,0 +1,60 @@
+{
+  "table": {
+    "topology": [
+      "2-level",
+      "3-level ANPC"
+    ],
+    "device": [
+      "C3M0016120K (1200 V, 16 mOhm)",
+      "C3M0015065K (650 V, 15 mOhm)"
+    ],
+    "switch_positions": [
+      6,
+      18
+    ],
+    "devices_N3": [
+      18,
+      54
+    ],
+    "isolated_gate_driver_channels": [
+      6,
+      18
+    ],
+    "blocking_voltage_per_device_V": [
+      800,
+      400
+    ],
+    "rating_utilisation_pct": [
+      66.666666666666671,
+      61.53846153846154
+    ],
+    "rds_sum_per_phase_mohm_25C": [
+      5.333333333333333,
+      10
+    ],
+    "total_device_rth_parallel_paths": [
+      18,
+      54
+    ],
+    "dc_link": [
+      "one capacitor bank",
+      "split bank + neutral-point balancing"
+    ]
+  },
+  "simulated_point_300Nm_1500rpm": {
+    "L2": {
+      "total_loss_W": 552.49493006781847,
+      "cond_W": 315.17195406473485,
+      "sw_W": 221.93676727211525,
+      "current_thd_pct": 0.87816808985137984,
+      "eta_pct": 98.863887567824463
+    },
+    "L3": {
+      "total_loss_W": 558.19935223719676,
+      "cond_W": 508.92476018508972,
+      "sw_W": 49.274592052107039,
+      "current_thd_pct": 1.6362843300930012,
+      "eta_pct": 98.854589047538568
+    }
+  }
+}
