@@ -295,8 +295,9 @@ python -m spice.invspice.studies --out /tmp/spice     # re-run all ngspice studi
   - the committed summary files.
 - **Python:** pytest covers ngspice output parsing, netlist generation, the P1 vectors, the
   ngspice re-runs (R_DS(on), body diode, capacitances, the nominal double-pulse point within
-  5 % of the committed values, and overshoot trends) and checks of every committed result
-  file that the README quotes.
+  5 % of the committed values, and overshoot trends) and consistency checks of the committed
+  result files behind the README's headline numbers (modulation, losses, efficiency, DC link,
+  loop margins, faults, dead time, Miller turn-on, shoot-through, DESAT, gate ringing, ANPC).
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on `ubuntu-24.04` with
   the Ubuntu ngspice package. It runs ruff, pytest and a full re-run of the ngspice studies.
   **MATLAB, Simulink and Simscape cannot run in CI**, so the MATLAB tests are run locally and

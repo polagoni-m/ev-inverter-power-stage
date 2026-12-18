@@ -97,3 +97,25 @@ def test_no_large_or_private_files():
         if ".git" in p.parts or not p.is_file():
             continue
         assert p.stat().st_size < 5_000_000, p
+
+
+def test_spice_study_results_quoted_in_readme():
+    ds = json.loads((ROOT / "data" / "c3m0016120k.json").read_text())
+    vth = ds["static"]["vth_175C_V"]["value"]
+    m = {(float(x["vgs_off_V"]), int(float(x["miller_clamp"]))): float(x["vgs_h_peak_V"])
+         for x in rows("spice/miller_turn_on.csv")}
+    assert m[(0.0, 0)] > vth > m[(0.0, 1)] > m[(-4.0, 0)]
+    for rg, t_free in ((2.5, 25), (10, 75)):
+        r = [x for x in rows("spice/dead_time_shoot_through.csv") if float(x["rg_ext_ohm"]) == rg]
+        st = {float(x["dead_time_ns"]): float(x["edgeA_bus_peak_A"]) > 81 for x in r}
+        assert not any(v for t, v in st.items() if t >= t_free)
+        assert all(v for t, v in st.items() if t < t_free)
+    sc = rows("spice/short_circuit_desat.csv")
+    soft = [float(x["vds_peak_V"]) for x in sc if "soft" in x["case"]]
+    hard = [float(x["vds_peak_V"]) for x in sc if "hard" in x["case"]]
+    assert max(soft) < 1200 < min(hard)
+    assert all(float(x["t_detect_ns"]) < 1000 for x in sc if "DESAT" in x["case"])
+    g = [x for x in rows("spice/gate_ringing_map.csv") if float(x["rg_ext_ohm"]) >= 1]
+    assert not any(int(x["exceeds_19V"]) or int(x["below_minus8V"]) for x in g)
+    n = {int(float(x["T_Nm"])): x for x in rows("npc_trade_losses.csv")}
+    assert float(n[100]["total_3L_W"]) < float(n[100]["total_2L_W"])
