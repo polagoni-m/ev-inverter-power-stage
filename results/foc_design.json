@@ -1,0 +1,49 @@
+{
+  "d_axis": {
+    "kp_V_per_A": 3.7699111843077513,
+    "ki_V_per_As": 188.49555921538757,
+    "crossover_Hz": 1000.0000000000003,
+    "phase_margin_deg": 62.99999999999995,
+    "gain_margin_dB": 10.457574905606752,
+    "theory_pm_deg": 63
+  },
+  "q_axis": {
+    "kp_V_per_A": 14.940158023411618,
+    "ki_V_per_As": 188.49555921538757,
+    "crossover_Hz": 1000.0000000000003,
+    "phase_margin_deg": 62.99999999999995,
+    "gain_margin_dB": 10.457574905606752,
+    "theory_pm_deg": 63
+  },
+  "speed": {
+    "kp_A_per_rad_s": 2.67743288810748,
+    "ki_A_per_rad": 42.05701745879081,
+    "crossover_Hz": 10.290330221799225,
+    "phase_margin_deg": 73.9915298787838,
+    "gain_margin_dB": 32.228190020010182,
+    "J_kgm2_assumed": 0.05,
+    "step_overshoot_rpm": 51.408513840446176,
+    "settle_2pct_of_step_ms": 130,
+    "load_recovery_2pct_ms": 149.95,
+    "load_step_dip_rpm": 180.66669887304988
+  },
+  "step": {
+    "iq_ref_A": 106.98799011666344,
+    "id_ref_A": -65.25,
+    "rise_10_90_ms": 0.70000000000000007,
+    "rise_design_ms": 0.35014087480216982,
+    "overshoot_pct": -0.0019063775253069792,
+    "id_max_dev_A": 6.4821356016767524,
+    "id_max_dev_no_decoupling_A": 50.671985764325385
+  },
+  "fw_false": {
+    "torque_at_6000rpm_Nm": -269.90793960113734,
+    "id_at_6000rpm_A": -323.95593127103297,
+    "m_at_6000rpm": 0.96000000000000074
+  },
+  "fw_true": {
+    "torque_at_6000rpm_Nm": 100.09383783829463,
+    "id_at_6000rpm_A": -170.52419812942767,
+    "m_at_6000rpm": 0.91199809054766123
+  }
+}
