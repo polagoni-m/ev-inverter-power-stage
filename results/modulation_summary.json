@@ -1,0 +1,10 @@
+{
+  "vll1_max_linear_spwm": 0.86589181993779352,
+  "vll1_max_linear_svpwm": 0.99984041339448493,
+  "m_max_linear_spwm": 1,
+  "m_max_linear_svpwm": 1.1547005383792517,
+  "vll1_at_m_1p155_svpwm": 0.99984041339448493,
+  "vll1_at_m_1p00_spwm": 0.86589181993779352,
+  "bus_utilisation_gain_pct": 15.469437448469536,
+  "theory_gain_pct": 15.470053837925168
+}
