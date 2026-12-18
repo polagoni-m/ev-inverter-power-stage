@@ -6,6 +6,11 @@ function s = simscape_crosscheck(P, figdir)
 %   the P1-style current controller in a MATLAB Function block (Ts = 1/fsw, carrier-valley
 %   sampling, one-period update delay, 1.5-sample angle advance, min-max SVPWM). No dead time.
 %   The same operating point is run in inv.sim_switched with td = 0 and the results compared.
+%
+%   STATUS: NOT WORKING. The model diverges at t = 0 (non-physical phase currents from the
+%   first controller sample on) while the rotor speed is correct. Likely causes: the PMSM
+%   block's initial-current settings or its electrical connections (phase splitter / current
+%   sensors). Kept as the attempted implementation; no results from it are used.
 M = P.mot; S = P.sys; Ts = 1/S.fsw;
 T = 100; n = 2000;
 op = inv.opsolve(P, T, n);

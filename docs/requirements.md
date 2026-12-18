@@ -59,4 +59,4 @@ Detailed in `docs/gate_driver_and_module.md` (GD-1 to GD-9).
 | MOD-01 | Behavioural ngspice MOSFET reproduces datasheet R_DS(on), transfer, capacitances, body diode | S, T | R_DS(on) 16.00 mOhm; transfer max 10.9 %, C_oss max 16 %, C_rss max 6.2 % error; body diode 0.014 V | `results/spice/spice_summary.json` |
 | MOD-02 | Loss model energies equal the data sheet Fig. 24 values at 800 V / 25 C / 2.5 ohm | T | exact at the digitised points; 600 V curve reproduced within 2.8 % (E_on) / 6.3 % (E_off) | `results/device_model.json`, `matlab/tests/DeviceTest.m` |
 | MOD-03 | Foster network reproduces the datasheet Z_th curve | A, T | 3 terms, RMS log error 0.009, sum 0.23 K/W | `results/thermal_summary.json` |
-| MOD-04 | Simscape Electrical model of the same inverter agrees with the event-based model | S | see README (Simscape cross-check) | `results/simscape_crosscheck.json` |
+| MOD-04 | Simscape Electrical model of the same inverter agrees with the event-based model | S | **not done**: the Simscape model diverges at t = 0 (README, section 6) | none |

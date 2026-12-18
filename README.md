@@ -56,7 +56,7 @@ reported 850 V line-line peak back-EMF at 6000 rpm: the model gives 851 V.
 | Tool | Version | Used for |
 |---|---|---|
 | MATLAB | R2026b Update 3 (26.2.0.3476561) | all models in `matlab/+inv`, tests |
-| Simulink, Simscape, Simscape Electrical | R2026b | the Simscape cross-check model (`inv.simscape_crosscheck`) |
+| Simulink, Simscape, Simscape Electrical | R2026b | an attempted Simscape cross-check model (`inv.simscape_crosscheck`); not completed, see section 6 |
 | Control System Toolbox | R2026b | `tf`, `margin`, `bodeplot` for the loop design |
 | ngspice | ngspice-42 (Ubuntu 24.04 package) | behavioural MOSFET gate-loop and switching studies |
 | Python | 3.12 with numpy, scipy, matplotlib, pytest, ruff | ngspice driver, fitting, plots, checks |
@@ -206,7 +206,19 @@ It drives the event-based switched inverter model ([`matlab/+inv/sim_switched.m`
 
 ![foc](results/figures/foc_switched_responses.png)
 
-SIMSCAPE_SECTION
+### 6. Simscape Electrical cross-check: not done
+
+An independent Simscape Electrical model of the same closed-loop inverter was attempted
+([`matlab/+inv/simscape_crosscheck.m`](matlab/+inv/simscape_crosscheck.m)). It uses six MOSFET
+(Ideal, Switching) blocks, the PMSM block, a dyno speed source and the same P1-style controller
+in a MATLAB Function block.
+
+**It does not work.** The simulation diverges at t = 0: the rotor speed is correct, but the
+phase currents take non-physical values from the first controller sample on. The most likely
+causes are the PMSM block's initial-current settings or its electrical connections (phase
+splitter / current sensors). No Simscape results are reported, and the stage is excluded from
+`run_all`. The closed-loop results in this README all come from the event-based switched
+model.
 
 ### 7. 2-level vs 3-level ANPC ([`npc_trade.json`](results/npc_trade.json), [`npc_trade_losses.csv`](results/npc_trade_losses.csv))
 
@@ -243,7 +255,7 @@ count.
 
 ```
 data/            datasheet, motor and system parameters (JSON, with sources); P1 SVPWM vectors + generator
-matlab/+inv/     models: device, SVPWM/SPWM, operating points, switched simulator, losses, thermal, Simscape
+matlab/+inv/     models: device, SVPWM/SPWM, operating points, switched simulator, losses, thermal, Simscape attempt
 matlab/scripts/  run_all.m (all stages -> results/), run_tests.m
 matlab/tests/    matlab.unittest tests (25)
 spice/invspice/  behavioural VDMOS fit, half-bridge netlists, ngspice studies, plots

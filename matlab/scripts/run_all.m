@@ -2,7 +2,9 @@ function run_all(stage)
 %RUN_ALL Regenerate every MATLAB result under results/ (about 10 min on a laptop).
 %   run_all            - everything
 %   run_all("losses")  - one stage: device, modulation, deadtime, foc, losses, thermal,
-%                        dclink, npc, faults, p1, simscape
+%                        dclink, npc, faults, p1
+%   run_all("simscape") - Simscape Electrical cross-check; NOT part of "all": the model
+%                        diverges at t = 0 (see README, section 6)
 %   From a shell:  matlab -batch "addpath('matlab/scripts'); run_all"
 if nargin < 1, stage = "all"; end
 root = fileparts(fileparts(fileparts(mfilename("fullpath"))));
@@ -15,7 +17,7 @@ P = inv.params();
 writelines(sprintf("MATLAB %s", version), fullfile(res, "matlab_version.txt"));
 st = ["device", "modulation", "deadtime", "foc", "losses", "thermal", "dclink", "npc", "faults", "p1", "simscape"];
 for s = st
-    if stage == "all" || stage == s
+    if (stage == "all" && s ~= "simscape") || stage == s
         t0 = tic;
         feval("stage_" + s, P, res, fig);
         fprintf("stage %-10s %6.1f s\n", s, toc(t0));
