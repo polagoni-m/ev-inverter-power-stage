@@ -344,6 +344,10 @@ python -m spice.invspice.studies --out /tmp/spice     # re-run all ngspice studi
 - P1: motor-controller-firmware (same author), branch `foc`, `lib/foc/src/foc_math.c`.
 - IEC 60664-1:2020 (clause topics only, in the checklist).
 
+## Docs
+
+- [Design notes](docs/DESIGN_NOTES.md): pipeline, key equations, design choices and where each result comes from.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
