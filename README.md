@@ -1,5 +1,9 @@
 # ev-inverter-power-stage
 
+![ngspice short-circuit simulation with DESAT protection](docs/media/demo.gif)
+
+*ngspice simulation of a C3M0016120K short circuit: drain current and V_DS for four DESAT/turn-off cases, traced out over time (plot of committed `results/spice/waves.json` from `spice/invspice/studies.py`)*
+
 Simulation study of an 800 V three-phase two-level SiC MOSFET traction inverter driving an
 interior PMSM. It covers:
 
