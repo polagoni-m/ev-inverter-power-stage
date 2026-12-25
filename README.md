@@ -139,7 +139,7 @@ Other ngspice studies:
   - At 0 ns the commutation costs 4.24 mJ and the bus current peaks at 286 A (80 A load).
   - Shoot-through is gone from 25 ns at 2.5 ohm and from 75 ns at 10 ohm.
 - **Short circuit with DESAT** ([`short_circuit_desat.csv`](results/spice/short_circuit_desat.csv)):
-  - Detection takes 540 ns typical and 730 ns maximum (UCC21750 blanking + deglitch + propagation).
+  - Detection takes 540 ns typical and 730 ns maximum (UCC21750 blanking + deglitch + propagation), before adding the charge time of the DESAT blanking capacitor, which is not chosen yet.
   - Soft turn-off limits V_DS to 948 V; a hard turn-off at 2.5 ohm gives 2257 V. The model has no avalanche.
 
 ![spice](results/figures/spice_overshoot_dvdt_didt.png)
@@ -209,7 +209,7 @@ It drives the event-based switched inverter model ([`matlab/+inv/sim_switched.m`
 | Current loops, design 1 kHz | crossover 1000 Hz, phase margin 63.0 deg, gain margin 10.5 dB (delay 1.5 Ts included) |
 | q-axis step 0 to 107 A at 2000 rpm | 10-90 % rise 0.70 ms (voltage-limited slew; the linear design value is 0.35 ms) |
 | d-axis disturbance during that step | 6.5 A with decoupling, 50.7 A without |
-| Speed loop (J assumed) | crossover 10.3 Hz, phase margin 74.0 deg; 1000 to 1500 rpm step: 51 rpm overshoot, inside 2 % after 130 ms; 100 N m load step: 181 rpm dip |
+| Speed loop (J assumed) | crossover 10.3 Hz, phase margin 74.0 deg; 1000 to 1500 rpm step: 51 rpm overshoot, not yet settled inside 2 % when the load step comes 130 ms later; 100 N m load step: 181 rpm dip |
 | Field weakening, 600 V bus, 100 N m request, ramp to 6000 rpm | with FW: 100.1 N m at 6000 rpm (i_d -171 A); without FW the current loop saturates and the machine regenerates uncontrolled (-270 N m) |
 
 ![foc](results/figures/foc_switched_responses.png)

@@ -43,7 +43,7 @@ Detailed in `docs/gate_driver_and_module.md` (GD-1 to GD-9).
 | ID | Requirement | Method | Result | Evidence | Status |
 |---|---|---|---|---|---|
 | GD-2 | Driver CMTI >= switch-node dv/dt | S | 99 V/ns at 2.5 ohm / 20 nH vs 150 V/ns driver CMTI (156 V/ns at 60 nH) | `results/spice/overshoot_dvdt_vs_rg_lloop.csv` | met at <= 40 nH (1.5x margin at 20 nH) |
-| GD-3 | Short-circuit turn-off starts within 1 us | A, S | 540 ns typ / 730 ns max | `results/spice/short_circuit_desat.csv` | met |
+| GD-3 | Short-circuit turn-off starts within 1 us | A, S | 540 ns typ / 730 ns max, excluding the blanking-capacitor charge time | `results/spice/short_circuit_desat.csv` | open: blanking capacitor to be chosen |
 | GD-4 | Short-circuit turn-off V_DS peak < 1200 V | S | 948 V with soft turn-off (2257 V hard) | `results/spice/short_circuit_desat.csv` | met with soft turn-off |
 | GD-5 | Off-state gate stays below V_th during the complementary turn-on | S | 0.61 V peak at -4 V bias (5.07 V at 0 V bias) | `results/spice/miller_turn_on.csv` | met |
 | GD-6 | V_GS within -8/+19 V | S | met for R_G,ext >= 1 ohm up to 40 nH gate loop | `results/spice/gate_ringing_map.csv` | met |
