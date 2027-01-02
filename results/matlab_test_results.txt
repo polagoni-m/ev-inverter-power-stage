@@ -1,31 +1,35 @@
 MATLAB 26.2.0.3476561 (R2026b) Update 3
-Run: 2026-12-18 03:33
-Tests: 25  Passed: 25  Failed: 0  Incomplete: 0  Duration: 66.0 s
+Run: 2027-01-02 12:45
+Tests: 29  Passed: 29  Failed: 0  Incomplete: 0  Duration: 38.6 s
 
-PASS          1.82 s  DeviceTest/rdsTableValues
-PASS          0.01 s  DeviceTest/rdsRisesWithTemperature
-PASS          0.11 s  DeviceTest/energyAtFig24Point
-PASS          0.13 s  DeviceTest/energyAt175CMatchesTable
-PASS          0.03 s  DeviceTest/energyVsRgMatchesFig25
-PASS          0.19 s  DeviceTest/voltageExponentReproduces600V
-PASS          0.16 s  DeviceTest/bodyDiodeNearTable
-PASS          0.66 s  DeviceTest/fosterFitSumsToRthjc
-PASS          9.72 s  ModulationTest/matchesP1Vectors
-PASS          0.02 s  ModulationTest/sameLineVoltageInLinearRange
-PASS          0.06 s  ModulationTest/svpwmLinearLimitIsVdcOverSqrt3
-PASS          0.06 s  MotorTest/derivedFluxMatchesBackEmf
-PASS          0.03 s  MotorTest/torqueEquationHolds
-PASS          0.02 s  MotorTest/limitsRespected
-PASS          0.14 s  MotorTest/mtpaIsMinimumCurrent
-PASS          0.02 s  ResultsTest/busUtilisation
+PASS          0.31 s  DeviceTest/rdsTableValues
+PASS          0.00 s  DeviceTest/rdsRisesWithTemperature
+PASS          0.02 s  DeviceTest/energyAtFig24Point
+PASS          0.05 s  DeviceTest/energyAt175CMatchesTable
+PASS          0.01 s  DeviceTest/energyVsRgMatchesFig25
+PASS          0.02 s  DeviceTest/voltageExponentReproduces600V
+PASS          0.02 s  DeviceTest/bodyDiodeNearTable
+PASS          0.05 s  DeviceTest/fosterFitSumsToRthjc
+PASS          1.18 s  ModulationTest/matchesP1Vectors
+PASS          0.01 s  ModulationTest/sameLineVoltageInLinearRange
+PASS          0.03 s  ModulationTest/svpwmLinearLimitIsVdcOverSqrt3
+PASS          0.03 s  MotorTest/derivedFluxMatchesBackEmf
+PASS          0.01 s  MotorTest/torqueEquationHolds
+PASS          0.00 s  MotorTest/limitsRespected
+PASS          0.04 s  MotorTest/mtpaIsMinimumCurrent
+PASS          0.01 s  ResultsTest/busUtilisation
 PASS          0.01 s  ResultsTest/lossCrossCheck
-PASS          0.02 s  ResultsTest/currentLoopMargins
-PASS          0.01 s  ResultsTest/p1VectorsMatch
-PASS          0.01 s  ResultsTest/dcLinkRmsAgrees
-PASS          1.64 s  SwitchedModelTest/focTracksReferences
-PASS          1.84 s  SwitchedModelTest/energyBalanceCloses
-PASS          1.25 s  SwitchedModelTest/svpwmReachesVdcLineVoltage
-PASS          2.28 s  SwitchedModelTest/analyticLossWithinFivePercent
-PASS         45.79 s  SwitchedModelTest/deadTimeCompensationReducesError
+PASS          0.01 s  ResultsTest/currentLoopMargins
+PASS          0.00 s  ResultsTest/p1VectorsMatch
+PASS          0.01 s  ResultsTest/overvoltageRunsStartInSteadyState
+PASS          0.00 s  ResultsTest/rippleVoltageWithinLimitOverTheMap
+PASS          0.00 s  ResultsTest/dcLinkRmsAgrees
+PASS          1.11 s  SwitchedModelTest/focTracksReferences
+PASS          1.30 s  SwitchedModelTest/energyBalanceCloses
+PASS          0.93 s  SwitchedModelTest/svpwmReachesVdcLineVoltage
+PASS          2.00 s  SwitchedModelTest/analyticLossWithinFivePercent
+PASS          0.60 s  SwitchedModelTest/steadyStartHoldsTorque
+PASS          6.28 s  SwitchedModelTest/inhibitedLegsBlockBelowTheBus
+PASS         24.53 s  SwitchedModelTest/deadTimeCompensationReducesError
 
-Passed: 25, Failed: 0
+Passed: 29, Failed: 0

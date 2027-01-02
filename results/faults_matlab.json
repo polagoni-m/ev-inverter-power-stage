@@ -1,37 +1,52 @@
 {
   "none": {
-    "vdc_peak_V": 1442.5545055279663,
+    "torque_before_fault_Nm": -148.92182545108432,
+    "i_before_fault_A": 104.54311257388488,
+    "time_to_1200V_ms": 3.2500000000000013,
+    "vdc_peak_V": 1364.7157609185322,
     "trip_time_ms": null,
-    "i_peak_after_trip_A": 460.65680189947597,
-    "vdc_end_V": 1442.5545055279663,
-    "i_end_A": 100.11760394498853
+    "i_peak_after_trip_A": 104.67033521649874,
+    "vdc_end_V": 1364.7157609185322,
+    "i_end_A": 104.11275643345849
   },
   "inhibit": {
-    "vdc_peak_V": 1255.0006696051109,
-    "trip_time_ms": 0.15000000000000083,
-    "i_peak_after_trip_A": 460.65680189947597,
-    "vdc_end_V": 1255.0006696051109,
-    "i_end_A": 0.3422023020424434
+    "torque_before_fault_Nm": -148.92182545108432,
+    "i_before_fault_A": 104.54311257388488,
+    "time_to_1200V_ms": null,
+    "vdc_peak_V": 975.01066222639292,
+    "trip_time_ms": 0.700000000000001,
+    "i_peak_after_trip_A": 104.67033521649874,
+    "vdc_end_V": 975.01066222639292,
+    "i_end_A": 0
   },
   "asc": {
-    "vdc_peak_V": 928.15254584828733,
-    "trip_time_ms": 0.15000000000000083,
-    "i_peak_after_trip_A": 706.40530063069991,
-    "vdc_end_V": 928.15254584828733,
-    "i_end_A": 491.96428510078215
+    "torque_before_fault_Nm": -148.92182545108432,
+    "i_before_fault_A": 104.54311257388488,
+    "time_to_1200V_ms": null,
+    "vdc_peak_V": 904.835813317867,
+    "trip_time_ms": 0.700000000000001,
+    "i_peak_after_trip_A": 698.60009555552244,
+    "vdc_end_V": 904.835813317867,
+    "i_end_A": 352.43938909833741
   },
-  "F3_setup": "regenerating -150 N m at 4000 rpm, battery contactor opens at 10 ms, C_dc = 500 uF, OV trip 900 V sampled every PWM period",
+  "F3_setup": "regenerating -150 N m at 4000 rpm in steady state, battery contactor opens at 10 ms, C_dc = 500 uF, OV trip 900 V sampled every PWM period",
   "derating_false": {
-    "tj_max_C": 213.2011253388265,
-    "time_to_175C_after_fault_s": 24.239999999999995,
-    "current_end_A": 166.8607642250073,
-    "tj_end_C": 213.2011253388265
+    "tj_max_first_50s_C": 213.2011253388265,
+    "time_to_150C_after_fault_s": 6.82,
+    "tj_end_of_run_C": 291.47006335134995,
+    "coolant_end_of_run_C": 165,
+    "time_to_175C_after_fault_s": 24.240000000000002,
+    "current_at_50s_A": 166.8607642250073,
+    "tj_at_50s_C": 213.2011253388265
   },
   "derating_true": {
-    "tj_max_C": 149.29647118634264,
+    "tj_max_first_50s_C": 149.29647118634264,
+    "time_to_150C_after_fault_s": 53.449999999999996,
+    "tj_end_of_run_C": 165.00493768743411,
+    "coolant_end_of_run_C": 165,
     "time_to_175C_after_fault_s": null,
-    "current_end_A": 94.2649330376142,
-    "tj_end_C": 149.29647118634264
+    "current_at_50s_A": 94.2649330376142,
+    "tj_at_50s_C": 149.29647118634264
   },
   "F4_loop_gain_dP_dT_Rth": 0.28039229204602667,
   "F4_setup": "300 N m at 1500 rpm; at 10 s R_th,cf rises x6 and the coolant warms 1 K/s (assumed pump-failure profile)"

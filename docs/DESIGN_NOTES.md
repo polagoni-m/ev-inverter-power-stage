@@ -126,8 +126,10 @@ $90^\circ - 1.5\,T_s\,\omega_c$ (in degrees), which `stage_foc` stores as `theor
 
 $$I_{C,rms} = I\,\sqrt{2M\Big(\frac{\sqrt{3}}{4\pi} + \cos^2\varphi\,\Big(\frac{\sqrt{3}}{\pi} - \frac{9M}{16}\Big)\Big)}$$
 
-The minimum capacitance is then the largest charge swing per switching period from the switched simulation
-divided by the 8 V peak-to-peak limit.
+The minimum capacitance is the largest charge swing per switching period divided by the 8 V peak-to-peak limit.
+The point with the largest capacitor current is not the point with the largest swing, so `charge_swing.m` searches
+the swing over the same torque/speed map (sinusoidal currents, duties held over one period), and the switched
+simulation confirms the ripple at the point it finds.
 
 ## Design choices
 
@@ -161,7 +163,7 @@ divided by the 8 V peak-to-peak limit.
 - Coolant temperature, case-to-coolant thermal resistance, battery impedance and the two fault profiles are
   assumed values. Current sharing between paralleled devices is not simulated.
 - The ANPC variant scales the 650 V device energies linearly from a single table point.
-- MATLAB, Simulink and Simscape do not run in CI; the 25 MATLAB tests were run locally and their summary is
+- MATLAB, Simulink and Simscape do not run in CI; the 29 MATLAB tests were run locally and their summary is
   committed. CI runs ruff, pytest and the ngspice studies.
 
 ## Where the numbers come from
@@ -179,10 +181,10 @@ divided by the 8 V peak-to-peak limit.
 | Dead-time voltage error at 50 N m / 300 rpm: -14.4 % uncompensated, -1.23 % compensated | `run_all.m` `stage_deadtime` | [`results/dead_time_effect.csv`](../results/dead_time_effect.csv) |
 | Analytic vs switched loss: 159.8 W vs 157.0 W (+1.78 %) at 100 N m / 2000 rpm | `run_all.m` `stage_losses` | [`results/loss_crosscheck.csv`](../results/loss_crosscheck.csv) |
 | Efficiency 99.32 % at 100 N m / 2000 rpm; T_j max over the map (cycle average) 96.5 C | `run_all.m` `stage_losses` | [`results/efficiency_summary.json`](../results/efficiency_summary.json) |
-| Foster fit RMS log error 0.009; T_j ripple 37 K at 0.5 Hz | `run_all.m` `stage_thermal` | [`results/thermal_summary.json`](../results/thermal_summary.json) |
-| Capacitor ripple 83.3 A (Kolar) vs 83.0 A (switched); 2.62 V pp at 500 uF; C_min 159 uF at that point | `run_all.m` `stage_dclink` | [`results/dc_link_sizing.json`](../results/dc_link_sizing.json) |
+| Foster fit RMS log error 0.009; T_j ripple 37 K at 0.5 Hz; standstill 158 C at 250 A, 123 C at 202 A | `run_all.m` `stage_thermal` | [`results/thermal_summary.json`](../results/thermal_summary.json) |
+| Capacitor ripple 83.3 A (Kolar) vs 83.0 A (switched); 2.62 V pp at 500 uF; largest swing at 400 N m / 2500 rpm: 3.23 V pp, C_min 201 uF | `run_all.m` `stage_dclink` | [`results/dc_link_sizing.json`](../results/dc_link_sizing.json) |
 | Current loops: 1000 Hz, phase margin 63.0 deg, gain margin 10.5 dB; speed loop 10.3 Hz, 74.0 deg | `run_all.m` `stage_foc` | [`results/foc_design.json`](../results/foc_design.json) |
 | Field weakening at 6000 rpm: 100.1 N m with FW, -270 N m without | `run_all.m` `stage_foc` | [`results/foc_design.json`](../results/foc_design.json) |
 | 2-level vs ANPC loss at 100 N m / 2000 rpm: 172 W vs 120 W | `run_all.m` `stage_npc` | [`results/npc_trade.json`](../results/npc_trade.json), [`results/npc_trade_losses.csv`](../results/npc_trade_losses.csv) |
-| DC-link overvoltage from a 460 A start: passes 1200 V unprotected, 1255 V with pulse inhibit, 928 V with ASC | `run_all.m` `stage_faults` | [`results/faults_matlab.json`](../results/faults_matlab.json) |
-| 25 of 25 MATLAB tests pass | `matlab/scripts/run_tests.m` | [`results/matlab_test_results.txt`](../results/matlab_test_results.txt) |
+| DC-link overvoltage from steady -150 N m at 4000 rpm: 1200 V after 3.25 ms unprotected, 975 V with pulse inhibit, 905 V with ASC | `run_all.m` `stage_faults` | [`results/faults_matlab.json`](../results/faults_matlab.json) |
+| 29 of 29 MATLAB tests pass | `matlab/scripts/run_tests.m` | [`results/matlab_test_results.txt`](../results/matlab_test_results.txt) |

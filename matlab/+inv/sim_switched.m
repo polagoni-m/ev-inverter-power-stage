@@ -58,6 +58,7 @@ kp_w = ww*M.J/kt; ki_w = kp_w*ww/4; speed_div = 10;
 dtcomp = d("dtcomp", false); band = 2.0; decouple = d("decouple", true);
 fw = d("fw", false);
 i_blk = 1.0;      % [A] current band in which an inhibited leg floats (diode blocking)
+blocked = false;  % all diodes off: pulses inhibited, currents gone, line EMF below the bus
 
 % state
 x0 = d("init", [0 0]);
@@ -252,6 +253,10 @@ for k = 1:nper
                 F.vab(nf) = aux.vab; F.van(nf) = aux.van; F.idc(nf) = aux.idc; F.icap(nf) = aux.icap; F.vdc(nf) = vdc;
             end
             id = xn(1); iq = xn(2); th = xn(3); wm = xn(4); vdc = xn(5); ibat = xn(6);
+            if levels == 2 && ~enable && ~blocked && sqrt(3)*abs(M.p*wm)*M.lambda < vdc
+                [ia, ibb, ic] = dq2abc(id, iq, cos(th), sin(th));
+                if max(abs([ia ibb ic])) < i_blk, blocked = true; id = 0; iq = 0; end
+            end
         end
     end
     th = mod(th, 2*pi);
@@ -310,12 +315,14 @@ end
                 end
             end
         end
+        if blocked, idc = 0; pd = 0; end
         vn = sum(vp)/3; vph = vp - vn;
         val = (2*vph(1) - vph(2) - vph(3))/3; vbe = (vph(2) - vph(3))/sqrt(3);
         vdl_ = val*c_ + vbe*s_; vql_ = -val*s_ + vbe*c_;
         wel = M.p*wml;
         did = (vdl_ - M.Rs*idl + wel*M.Lq*iql)/M.Ld;
         diq = (vql_ - M.Rs*iql - wel*(M.Ld*idl + M.lambda))/M.Lq;
+        if blocked, did = 0; diq = 0; end
         Tel = 1.5*M.p*(M.lambda*iql + (M.Ld - M.Lq)*idl*iql);
         if ctrl == "speed"
             dwm = (Tel - opt.Tl_fun(tk) - M.B*wml)/M.J;

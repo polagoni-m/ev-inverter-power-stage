@@ -35,6 +35,12 @@ classdef ResultsTest < matlab.unittest.TestCase
             tc.verifyLessThan(s.asc.vdc_peak_V, s.inhibit.vdc_peak_V);
             tc.verifyLessThan(s.inhibit.vdc_peak_V, 1200);
         end
+        function rippleVoltageWithinLimitOverTheMap(tc)
+            s = jsondecode(fileread(fullfile(tc.R, "dc_link_sizing.json"))); w = s.swing_worst_case;
+            tc.verifyGreaterThanOrEqual(w.c_min_for_8V_pp_uF, 0.95*s.c_min_for_8V_pp_uF);
+            tc.verifyLessThan(w.c_min_for_8V_pp_uF, s.c_dc_uF);
+            tc.verifyEqual(w.vdc_ripple_pp_switched_V, w.charge_swing_uC/s.c_dc_uF, "RelTol", 0.1);
+        end
         function dcLinkRmsAgrees(tc)
             s = jsondecode(fileread(fullfile(tc.R, "dc_link_sizing.json")));
             tc.verifyEqual(s.icap_rms_switched_A, s.icap_rms_analytic_A, "RelTol", 0.03);

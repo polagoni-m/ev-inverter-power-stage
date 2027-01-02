@@ -21,7 +21,7 @@ listed in `data/motor_and_system.json`).
 | SYS-03 | Inverter efficiency >= 98 % at the 100 N m / 2000 rpm point | S | 99.32 % | `results/efficiency_summary.json` | met |
 | SYS-04 | T_j <= 150 C (25 K below the 175 C rating) over the torque/speed map at nominal cooling | S | max T_j over the map 96.5 C (6000 rpm, 260 N m; cycle average, 250 rpm and above); points above the limit: 0 | `results/efficiency_summary.json` | met |
 | SYS-05 | Analytic loss model within 5 % of the switched simulation | S, T | max 2.29 % over 3 points | `results/loss_crosscheck.csv` | met |
-| SYS-06 | DC-link voltage ripple <= 8 V peak-peak (1 %) at the worst ripple-current point | A, S | 2.62 V p-p with 500 uF; 159 uF minimum at this point | `results/dc_link_sizing.json` | met |
+| SYS-06 | DC-link voltage ripple <= 8 V peak-peak (1 %) over the torque/speed map | A, S | 3.23 V p-p with 500 uF at the worst point (400 N m, 2500 rpm); 201 uF minimum | `results/dc_link_sizing.json` | met |
 | SYS-07 | DC-link capacitor rms ripple rating >= simulated worst case | A, S | 83.3 A rms analytic, 83.0 A switched (400 N m / 1500 rpm) | `results/dc_link_sizing.json` | open (capacitor part not selected) |
 
 ## Modulation and control
@@ -49,8 +49,8 @@ Detailed in `docs/gate_driver_and_module.md` (GD-1 to GD-9).
 | GD-6 | V_GS within -8/+19 V | S | met for R_G,ext >= 1 ohm up to 40 nH gate loop | `results/spice/gate_ringing_map.csv` | met |
 | GD-7 | No shoot-through at the chosen dead time | S, T | shoot-through-free from 25 ns (2.5 ohm) / 75 ns (10 ohm); 250 ns used | `results/spice/dead_time_shoot_through.csv` | met |
 | PWR-01 | V_DS turn-off peak <= 960 V (80 % of rating) | S | 1039 V at 20 nH power loop; 956 V at 10 nH | `results/spice/overshoot_dvdt_vs_rg_lloop.csv` | not met at 20 nH; requires <= 10 nH layout |
-| PRT-01 | DC-link overvoltage after a contactor opening in regeneration stays below 1200 V | S, T | 928 V with ASC; unprotected passes 1200 V (start from about 460 A, see fault F3) | `results/faults_matlab.json` | met with ASC |
-| PRT-02 | T_j stays below 175 C after a coolant-flow loss at 300 N m | S | below 150 C for 50 s with derating; 175 C crossed after 24.2 s without | `results/faults_matlab.json` | met with derating |
+| PRT-01 | DC-link overvoltage after a contactor opening in regeneration stays below 1200 V | S, T | 905 V with ASC, 975 V with pulse inhibit; unprotected passes 1200 V after 3.25 ms | `results/faults_matlab.json` | met with ASC |
+| PRT-02 | T_j stays below 175 C after a coolant-flow loss at 300 N m | S | below 150 C for 53 s and below 175 C for the 100 s simulated, with derating; 175 C crossed after 24.2 s without | `results/faults_matlab.json` | met with derating |
 
 ## Verification of the models themselves
 

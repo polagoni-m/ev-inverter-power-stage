@@ -76,22 +76,22 @@ clamp (0 V bias + clamp: 1.89 V peak; -4 V + clamp: -2.55 V).
 
 **Symptom (simulated).** The motor regenerates -150 N m at 4000 rpm into the 800 V bus. At
 10 ms the battery contactor opens. Without protection the 500 uF DC link passes the 1200 V device
-rating and keeps rising (1443 V after 2.5 ms, where the run stops) (`results/faults_matlab.json`, `none`).
+rating after 3.25 ms and keeps rising: 1365 V after 5 ms, where the run stops (`results/faults_matlab.json`, `none`).
 
-**Starting point of this run.** The controller starts from empty integrators at the voltage limit and
-does not settle before the contactor opens: the motor current is then about 460 A, where steady
--150 N m braking needs about 101 A. The voltages below belong to that harsher start. By energy balance,
-steady braking (62 kW into 500 uF) gives about 1120 V after 2.5 ms and passes 1200 V after about 3.2 ms.
+**Starting point of this run.** The controller starts in steady state, at an operating point solved for 90 %
+of the bus voltage so that the current loop keeps some voltage margin. Before the fault the torque is
+-148.9 N m at 104.5 A, and a test holds it within 2 % of the request. Energy balance agrees: about 62 kW
+into 500 uF passes 1200 V after about 3.2 ms.
 
 **Detection / protection.** The DC-link voltage is sampled every PWM period and compared with
-the 900 V trip level. The trip occurs 0.15 ms after the contactor opens. Two responses were
+the 900 V trip level. The trip occurs 0.70 ms after the contactor opens. Two responses were
 simulated:
 - Pulse inhibit (all gates off): the motor back-EMF (850 V line-line peak at 6000 rpm, 567 V
   at 4000 rpm) is below the bus voltage, but the stored stator current freewheels through
-  the body diodes into the capacitor: 1255 V from the 460 A start. The result depends strongly on
-  the current at the moment of the trip.
+  the body diodes into the capacitor: 975 V, then the diodes block and the bus stays there. The result
+  depends strongly on the current at the moment of the trip.
 - Active short circuit (ASC, all three low-side switches on): the current circulates in the
-  motor and the bus stops rising: peak 928 V; the phase current reaches 706 A peak (above
+  motor and the bus stops rising: peak 905 V; the current reaches 699 A peak (above
   the 202 A peak used for the 400 N m point) and decays with the stator time constant.
 
 **8D note.**
@@ -104,7 +104,7 @@ simulated:
   still goes into the capacitor.
 - D5 Corrective action: ASC as the safe state at high speed, pulse inhibit only below the
   speed where the back-EMF is under the bus voltage and the stator energy is small; the
-  ASC current (706 A peak) must be within the device's pulsed current rating and the motor's
+  ASC current (699 A peak) must be within the device's pulsed current rating and the motor's
   demagnetisation limit (both open items).
 - D6 Implementation: `ov_action = "asc"` option in `matlab/+inv/sim_switched.m`.
 - D7 Prevention: `spice/tests/test_results.py::test_overvoltage_protection_ordering` checks
@@ -122,9 +122,10 @@ data sheet. Without derating T_j crosses 175 C 24.2 s after the fault and reache
 
 **Detection / protection.** An NTC on the cold plate (2 s lag, assumed) plus the loss model
 gives a junction estimate; the current is derated linearly from 100 % at 140 C to 0 % at
-160 C. With derating T_j stays below 150 C for the 50 s simulated after the fault, with the current
-reduced to 94.3 A peak by then, 56 % of the 166.9 A request (`derating_true`). The assumed coolant
-keeps warming (115 C at the end of the run), so both are still moving slowly.
+160 C. With derating T_j stays below 150 C for 53 s after the fault; at 50 s the current
+is down to 94.3 A peak, 56 % of the 166.9 A request (`derating_true`). The assumed coolant warms
+without limit, so derating buys time rather than a steady state: 100 s after the fault the coolant and
+the junction are both at 165 C and the current is zero. T_j does not reach 175 C in that run.
 
 **Thermal runaway check.** The loop gain dP/dT_j x R_th at 150 C with the faulted thermal path
 is 0.28 (`F4_loop_gain_dP_dT_Rth`), below 1: the R_DS(on) rise with temperature amplifies

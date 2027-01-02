@@ -181,11 +181,11 @@ switched simulation books the datasheet energy at every actual edge:
 
 **Thermal network** ([`thermal_summary.json`](results/thermal_summary.json)):
 - A 3-term Foster network is fitted to the Fig. 21 Z_th curve: R = 0.0029 / 0.0375 / 0.1895 K/W, tau = 0.54 us / 0.17 ms / 11.6 ms, RMS log error 0.009.
-- At 250 A peak phase current (one device, 65 C coolant) the T_j ripple grows from 6.5 K at 100 Hz output frequency to 37 K at 0.5 Hz, where the peak is 118 C. Holding torque at standstill is hotter still and is not simulated.
+- At 250 A peak phase current (one device, 65 C coolant) the T_j ripple grows from 6.5 K at 100 Hz output frequency to 37 K at 0.5 Hz, where the peak is 118 C. At standstill one phase carries its peak current continuously and that device settles at 158 C with 250 A and 123 C with the 202 A that 400 N m needs, so holding 250 A at zero speed needs current derating to stay under the 150 C design limit.
 
 **DC link** ([`dc_link_sizing.json`](results/dc_link_sizing.json)):
 - Worst-case capacitor ripple current, at 400 N m / 1500 rpm: 83.3 A rms by Kolar's formula and 83.0 A rms in the switched simulation.
-- With the chosen 500 uF the simulated ripple at that point is 2.62 V peak-peak, against a limit of 8 V. The 8 V limit alone would need 159 uF there, and more at speeds with a larger charge swing.
+- With the chosen 500 uF the simulated ripple at that point is 2.62 V peak-peak, against a limit of 8 V. The ripple voltage is largest at another point, 400 N m / 2500 rpm: 3.23 V peak-peak. Over the whole map the 8 V limit needs at least 201 uF, so 500 uF leaves a factor of 2.5.
 
 ### 5. Field-oriented control on the switched model ([`foc_design.json`](results/foc_design.json))
 
@@ -250,8 +250,8 @@ count.
 - [`docs/fault_catalogue.md`](docs/fault_catalogue.md): five simulated faults, each with its symptom, detection/protection response and an 8D-style note:
   - shoot-through;
   - gate ringing and Miller turn-on;
-  - DC-link overvoltage when the contactor opens in regeneration. Unprotected, the bus passes the 1200 V device rating within milliseconds and keeps rising; active short circuit holds it below 930 V. The run starts from a control transient with about 460 A in the motor, harsher than steady -150 N m braking (about 101 A) ([`faults_matlab.json`](results/faults_matlab.json));
-  - overtemperature after a loss of coolant flow. Without derating, T_j passes 175 C after 24.2 s; with derating it stays below 150 C for the 50 s simulated after the fault, while the coolant warms to 115 C;
+  - DC-link overvoltage when the contactor opens in regeneration. From steady -150 N m braking at 4000 rpm the unprotected bus passes the 1200 V device rating 3.25 ms after the contactor opens and keeps rising. With the 900 V trip, active short circuit holds it at 905 V and switching all gates off at 975 V ([`faults_matlab.json`](results/faults_matlab.json));
+  - overtemperature after a loss of coolant flow. Without derating, T_j passes 175 C after 24.2 s; with derating it stays below 150 C for 53 s, while the coolant warms from 65 to 118 C. In a longer run to 100 s after the fault it follows the coolant to 165 C and never reaches 175 C;
   - short circuit with DESAT.
 - [`docs/requirements.md`](docs/requirements.md): requirements with IDs, verification method and result file.
 - [`docs/dfmea.md`](docs/dfmea.md): DFMEA-style sheet with S/O/D/RPN, mitigation and simulation evidence.
@@ -264,7 +264,7 @@ count.
 data/            datasheet, motor and system parameters (JSON, with sources); P1 SVPWM vectors + generator
 matlab/+inv/     models: device, SVPWM/SPWM, operating points, switched simulator, losses, thermal, Simscape attempt
 matlab/scripts/  run_all.m (all stages -> results/), run_tests.m
-matlab/tests/    matlab.unittest tests (25)
+matlab/tests/    matlab.unittest tests (29)
 spice/invspice/  behavioural VDMOS fit, half-bridge netlists, ngspice studies, plots
 spice/tests/     pytest: parsing, netlists, P1 vectors, ngspice re-runs, committed-result checks
 results/         CSV/JSON results and figures
@@ -291,7 +291,7 @@ python -m spice.invspice.studies --out /tmp/spice     # re-run all ngspice studi
 
 ## Tests and CI
 
-- **MATLAB:** 25 matlab.unittest tests, all passing locally with R2026b
+- **MATLAB:** 29 matlab.unittest tests, all passing locally with R2026b
   ([`results/matlab_test_results.txt`](results/matlab_test_results.txt)). They check:
   - the device model against datasheet points;
   - SVPWM against the P1 C vectors and the 1/sqrt(3) limit;

@@ -50,8 +50,8 @@ classdef SwitchedModelTest < matlab.unittest.TestCase
             R = inv.sim_switched(tc.P, struct("n_rpm", 4000, "idq_fun", @(t) [op.id op.iq], "init", [op.id op.iq], ...
                 "steady", true, "vdc_dyn", true, "t_open", 0.002, "ov_action", "inhibit", "tend", 0.012));
             k = R.log.t > 0.008;
-            tc.verifyLessThan(max(hypot(R.log.id(k), R.log.iq(k))), 1);
-            tc.verifyLessThan(max(R.log.vdc(k)) - min(R.log.vdc(k)), 1);
+            tc.verifyLessThan(max(hypot(R.log.id(k), R.log.iq(k))), 0.01);
+            tc.verifyLessThan(max(R.log.vdc(k)) - min(R.log.vdc(k)), 0.01);
         end
         function deadTimeCompensationReducesError(tc)
             op = inv.opsolve(tc.P, 50, 300); fe = 20;

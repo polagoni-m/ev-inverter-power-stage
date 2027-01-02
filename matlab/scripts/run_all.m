@@ -320,6 +320,18 @@ end
 T = array2table(rows, 'VariableNames', ["fe_Hz", "tj_peak_C", "tj_mean_C", "tj_ripple_K"]);
 writetable(T, fullfile(res, "tj_ripple_vs_frequency.csv"));
 s.tj_ripple = T;
+% standstill: one phase holds its peak current, no averaging over the electrical cycle
+Isc = [P.mot.Imax, inv.opsolve(P, P.mot.T_tested, 0).I]; tjs = zeros(1, 2);
+for q = 1:2
+    Tj = Tc;
+    for k = 1:200
+        [eon, eoff] = inv.esw(P, Isc(q)/N, P.sys.Vdc, Tj, P.sys.Rg);
+        p = (0.5 - td*fsw)*Isc(q)^2*inv.device("rds", P, Tj)/N^2 + fsw*(eon + eoff);
+        Tj = Tc + p*(sum(F.R) + Rcf);
+    end
+    tjs(q) = Tj;
+end
+s.standstill = struct("i_A", Isc, "tj_C", tjs);
 inv.save_json(fullfile(res, "thermal_summary.json"), s);
 f = figure("Position", [0 0 1000 360]);
 subplot(1,2,1); tq = logspace(-6, 0, 200);
@@ -335,7 +347,7 @@ end
 function stage_dclink(P, res, fig)
 % analytic capacitor rms current (sinusoidal PWM with or without zero sequence, ripple-free load current)
 icap = @(Irms, M, phi) Irms .* sqrt(2*M .* (sqrt(3)/(4*pi) + cos(phi).^2 .* (sqrt(3)/pi - 9*M/16)));
-nn = 250:250:6000; TT = 20:20:P.mot.T_tested; best = struct("ic", 0);
+nn = 250:250:6000; TT = 20:20:P.mot.T_tested; best = struct("ic", 0); swing = struct("dq", 0);
 for n = nn
     for T = TT
         op = inv.opsolve(P, T, n);
@@ -343,9 +355,18 @@ for n = nn
         Mi = op.V / (P.sys.Vdc/2);
         ic = icap(op.I/sqrt(2), Mi, op.phi);
         if ic > best.ic, best = struct("ic", ic, "n", n, "T", T, "M", Mi, "phi", op.phi, "I", op.I); end
+        dqk = inv.charge_swing(P, op);
+        if dqk > swing.dq, swing = struct("dq", dqk, "n", n, "T", T); end
     end
 end
 s.worst_case = best;
+% the largest ripple voltage is at another point than the largest capacitor current: search the
+% charge swing over the same map, then confirm that point with the switched simulation
+s.swing_worst_case = struct("n", swing.n, "T", swing.T, "charge_swing_uC", swing.dq*1e6, "c_min_for_8V_pp_uF", swing.dq/8*1e6);
+ow = inv.opsolve(P, swing.T, swing.n); few = swing.n/60*P.mot.p; ncw = max(2, ceil(0.02*few));
+Rw = inv.sim_switched(P, struct("n_rpm", swing.n, "idq_fun", @(t) [ow.id ow.iq], "init", [ow.id ow.iq], "steady", true, ...
+    "vdc_dyn", true, "tend", (ncw + 2)/few, "t_loss", 2/few, "fine", true, "Tj", 100));
+s.swing_worst_case.vdc_ripple_pp_switched_V = ripple_pp(Rw.fine.t, Rw.fine.vdc, 1/P.sys.fsw);
 % switched simulation at the worst-case point: (a) stiff bus -> capacitor current = i_dc - mean
 op = inv.opsolve(P, best.T, best.n); fe = best.n/60*P.mot.p; ncyc = max(2, ceil(0.02*fe));
 o = struct("n_rpm", best.n, "idq_fun", @(t) [op.id op.iq], "init", [op.id op.iq], "tend", (ncyc + 2)/fe, ...
@@ -446,14 +467,15 @@ for a = 1:3
     subplot(1,3,1); hold on; plot(t*1e3, R.log.vdc, "DisplayName", acts(a));
     subplot(1,3,2); hold on; plot(t*1e3, I, "DisplayName", acts(a));
 end
-subplot(1,3,1); yline(P.sys.Vov, "k:", "trip 900 V"); yline(1200, "r--", "V_{DS,max}"); grid on; legend("Location", "northwest");
+subplot(1,3,1); yline(P.sys.Vov, ":", "trip 900 V", "Color", [0.5 0.5 0.5], "LabelHorizontalAlignment", "left", "HandleVisibility", "off");
+yline(1200, "r--", "V_{DS,max}", "HandleVisibility", "off"); grid on; legend("Location", "northwest");
 xlabel("t [ms]"); ylabel("V_{dc} [V]"); title("Contactor opens at 10 ms, -150 N m at 4000 rpm")
 subplot(1,3,2); grid on; xlabel("t [ms]"); ylabel("|i_{dq}| [A]"); legend("Location", "northwest");
 out.F3_setup = "regenerating -150 N m at 4000 rpm in steady state, battery contactor opens at 10 ms, C_dc = 500 uF, OV trip 900 V sampled every PWM period";
 % F4: loss of coolant flow at 300 N m / 1500 rpm, with and without temperature derating
 z = P.dev.thermal; F = inv.foster_fit(z.t_s(:), z.zth_K_W(:), z.rth_jc_K_W.value);
 op = inv.opsolve(P, 300, 1500);
-dt = 0.01; tt = 0:dt:60; Rcf0 = P.sys.Rth_cf;
+dt = 0.01; tt = 0:dt:110; n50 = 6001; Rcf0 = P.sys.Rth_cf;
 for der = [false true]
     x = zeros(1,4); Tj = P.sys.Tcool; Tntc = P.sys.Tcool; I = op.I; tj = zeros(size(tt)); il = tj; tn = tj;
     for k = 1:numel(tt)
@@ -474,20 +496,28 @@ for der = [false true]
     end
     nm = "derating_" + string(der);
     k175 = find(tj > 175, 1);
-    out.(nm) = struct("tj_max_C", max(tj), "time_to_175C_after_fault_s", iif(isempty(k175), nan, tt(min(k175, numel(tt))) - 10), ...
-        "current_end_A", il(end), "tj_end_C", tj(end));
-    subplot(1,3,3); hold on; plot(tt, tj, "DisplayName", "T_j, derating " + string(der));
-    if der, plot(tt, il/op.I*100, "--", "DisplayName", "current [% of request]"); end
+    k150 = find(tj > 150, 1);
+    out.(nm) = struct("tj_max_first_50s_C", max(tj(1:n50)), "time_to_150C_after_fault_s", iif(isempty(k150), nan, tt(min([k150 numel(tt)])) - 10), ...
+        "tj_end_of_run_C", tj(end), "coolant_end_of_run_C", Tcool, "time_to_175C_after_fault_s", iif(isempty(k175), nan, tt(min(k175, numel(tt))) - 10), ...
+        "current_at_50s_A", il(n50), "tj_at_50s_C", tj(n50));
+    subplot(1,3,3); hold on; plot(tt(1:n50), tj(1:n50), "DisplayName", "T_j, derating " + string(der));
+    if der, plot(tt(1:n50), il(1:n50)/op.I*100, "--", "DisplayName", "current [% of request]"); end
 end
 % thermal-runaway loop gain dP/dTj * Rth at the operating point
 Rth = z.rth_jc_K_W.value + Rcf0*6;
 L1 = inv.loss_analytic(P, op.I, P.sys.Vdc, 150); L2 = inv.loss_analytic(P, op.I, P.sys.Vdc, 151);
 out.F4_loop_gain_dP_dT_Rth = (L2.per_device_W - L1.per_device_W) * Rth;
 out.F4_setup = "300 N m at 1500 rpm; at 10 s R_th,cf rises x6 and the coolant warms 1 K/s (assumed pump-failure profile)";
-subplot(1,3,3); yline(175, "r--", "T_{j,max} 175 C"); grid on; xlabel("t [s]"); ylabel("[C] / [%]"); legend("Location", "northwest");
+subplot(1,3,3); yline(175, "r--", "T_{j,max} 175 C", "HandleVisibility", "off"); grid on; xlabel("t [s]"); ylabel("[C] / [%]"); legend("Location", "northwest");
 title("Coolant-flow loss at 10 s")
 inv.save_fig(f, fullfile(fig, "faults_ov_overtemp.png"));
 inv.save_json(fullfile(res, "faults_matlab.json"), out);
+end
+
+function v = ripple_pp(t, x, Ts)
+% largest peak-to-peak value within one switching period (the slow LC response is left out)
+k = floor((t - t(1))/Ts + 1e-9) + 1; v = 0;
+for q = 1:max(k) - 1, y = x(k == q); v = max(v, max(y) - min(y)); end
 end
 
 function t = tset(fe)
