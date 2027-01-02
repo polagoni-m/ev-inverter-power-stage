@@ -24,7 +24,9 @@ function R = sim_switched(P, opt)
 %     levels [2] | 3 (ANPC with C3M0015065K, no dead time)
 %     Vdc [P.sys.Vdc], vdc_dyn [false], Vbat, t_open [inf] contactor opening time
 %     ov_action ["none"] | "asc" | "inhibit", Vov [P.sys.Vov]
-%     init [id iq], t_loss [0] start of the loss/log window, fine [false] fine logging
+%     init [id iq], steady [false] start the PI integrators, the first duties and the battery
+%     current at the steady state of init (otherwise they start at zero / 50 %)
+%     t_loss [0] start of the loss/log window, fine [false] fine logging
 %     h_max [Ts/40]
 if nargin < 2, opt = struct(); end
 d = @(f, v) getdef(opt, f, v);
@@ -55,6 +57,7 @@ kt = 1.5*M.p*M.lambda; ww = 2*pi*d("speed_bw_hz", 10);
 kp_w = ww*M.J/kt; ki_w = kp_w*ww/4; speed_div = 10;
 dtcomp = d("dtcomp", false); band = 2.0; decouple = d("decouple", true);
 fw = d("fw", false);
+i_blk = 1.0;      % [A] current band in which an inhibited leg floats (diode blocking)
 
 % state
 x0 = d("init", [0 0]);
@@ -66,6 +69,16 @@ integ_d = 0; integ_q = 0; integ_w = 0; id_fw = 0;
 duty = [0.5 0.5 0.5]; duty_next = duty; enable = true; asc = false; tripped = false; t_trip = nan;
 vcmd = [0 0];
 idr = 0; iqr = 0;
+if d("steady", false)
+    we0 = M.p*wm;
+    integ_d = M.Rs*id; integ_q = M.Rs*iq;           % what the feed-forward terms leave to the integrators
+    vcmd = [M.Rs*id - we0*M.Lq*iq, M.Rs*iq + we0*(M.Ld*id + M.lambda)];
+    tho = th + 0.5*we0*Ts;                          % computed one period earlier with 1.5 periods of advance
+    va_ = vcmd(1)*cos(tho) - vcmd(2)*sin(tho); vb_ = vcmd(1)*sin(tho) + vcmd(2)*cos(tho);
+    if modsel == "svpwm", duty_next = inv.svpwm(va_, vb_, vdc).'; else, duty_next = inv.spwm(va_, vb_, vdc).'; end
+    if levels == 3, duty_next = 2*duty_next - 1; end
+    ibat = 1.5*(vcmd(1)*id + vcmd(2)*iq)/vdc;
+end
 nper = round(tend/Ts);
 L = struct("t", zeros(nper,1), "id", 0, "iq", 0, "idr", 0, "iqr", 0, "vd", 0, "vq", 0, ...
     "ia", 0, "ib", 0, "ic", 0, "vdc", 0, "rpm", 0, "Te", 0, "m", 0, "da", 0, "db", 0, "dc", 0);
@@ -220,7 +233,8 @@ for k = 1:nper
         end
         tseg = tb(s+1) - tb(s);
         if tseg <= 0, continue; end
-        nsub = max(1, ceil(tseg/h_max)); h = tseg/nsub;
+        hm = h_max; if levels == 2 && ~enable, hm = min(hm, 0.25e-6); end    % stiff near zero current
+        nsub = max(1, ceil(tseg/hm)); h = tseg/nsub;
         for j = 1:nsub
             xs = [id iq th wm vdc ibat];
             [k1, aux] = deriv(xs, st);
@@ -273,7 +287,12 @@ end
                         vp(xx) = -ii*Rpos; pc = pc + ii^2*Rpos;
                     otherwise   % dead time / pulses inhibited: body diodes
                         if ideal, vf = 0; else, vf = inv.device("vsd", P, ii/N, Tj); end
-                        if ii > 0
+                        if ~enable
+                            % pulses inhibited: a diode leg blocks at zero current, so its terminal floats
+                            % between the rails; modelled as a linear transition over +-i_blk
+                            sg = max(-1, min(1, ii/i_blk));
+                            vp(xx) = vdcl/2*(1 - sg) - vf*sg; pd = pd + vf*sg*ii; idc = idc + ii*(1 - sg)/2;
+                        elseif ii > 0
                             vp(xx) = -vf; pd = pd + vf*ii;
                         else
                             vp(xx) = vdcl + vf; pd = pd - vf*ii; idc = idc + ii;

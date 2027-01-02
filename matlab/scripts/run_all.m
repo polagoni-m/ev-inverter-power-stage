@@ -427,17 +427,21 @@ end
 % =========================================================================================
 function stage_faults(P, res, fig)
 % F3: DC-link over-voltage after a contactor opening during regeneration
-op = inv.opsolve(P, -150, 4000);
+% operating point solved for 90 % of the bus voltage: the current loop keeps voltage margin
+op = inv.opsolve(P, -150, 4000, 0.9*P.sys.Vdc);
+assert(op.ok);
 out = struct(); f = figure("Position", [0 0 1100 380]);
 acts = ["none", "inhibit", "asc"];
 for a = 1:3
-    o = struct("n_rpm", 4000, "idq_fun", @(t) [op.id op.iq], "init", [op.id op.iq], "tend", 0.03, ...
+    o = struct("n_rpm", 4000, "idq_fun", @(t) [op.id op.iq], "init", [op.id op.iq], "steady", true, "tend", 0.03, ...
         "vdc_dyn", true, "Vbat", P.sys.Vdc, "t_open", 0.01, "ov_action", acts(a), "Tj", 100);
-    if acts(a) == "none", o.tend = 0.0125; end
+    if acts(a) == "none", o.tend = 0.015; end      % the bus rises without limit: 5 ms shown
     R = inv.sim_switched(P, o);
     t = R.log.t;
     I = hypot(R.log.id, R.log.iq);
-    out.(acts(a)) = struct("vdc_peak_V", max(R.log.vdc), "trip_time_ms", (R.log.trip_time - 0.01)*1e3, ...
+    pre = t >= 0.008 & t < 0.01; k12 = find(R.log.vdc > 1200, 1);
+    out.(acts(a)) = struct("torque_before_fault_Nm", mean(R.log.Te(pre)), "i_before_fault_A", mean(I(pre)), ...
+        "time_to_1200V_ms", iif(isempty(k12), nan, (t(min([k12 numel(t)])) - 0.01)*1e3), "vdc_peak_V", max(R.log.vdc), "trip_time_ms", (R.log.trip_time - 0.01)*1e3, ...
         "i_peak_after_trip_A", max(I(t >= 0.01)), "vdc_end_V", R.log.vdc(end), "i_end_A", I(end));
     subplot(1,3,1); hold on; plot(t*1e3, R.log.vdc, "DisplayName", acts(a));
     subplot(1,3,2); hold on; plot(t*1e3, I, "DisplayName", acts(a));
@@ -445,7 +449,7 @@ end
 subplot(1,3,1); yline(P.sys.Vov, "k:", "trip 900 V"); yline(1200, "r--", "V_{DS,max}"); grid on; legend("Location", "northwest");
 xlabel("t [ms]"); ylabel("V_{dc} [V]"); title("Contactor opens at 10 ms, -150 N m at 4000 rpm")
 subplot(1,3,2); grid on; xlabel("t [ms]"); ylabel("|i_{dq}| [A]"); legend("Location", "northwest");
-out.F3_setup = "regenerating -150 N m at 4000 rpm, battery contactor opens at 10 ms, C_dc = 500 uF, OV trip 900 V sampled every PWM period";
+out.F3_setup = "regenerating -150 N m at 4000 rpm in steady state, battery contactor opens at 10 ms, C_dc = 500 uF, OV trip 900 V sampled every PWM period";
 % F4: loss of coolant flow at 300 N m / 1500 rpm, with and without temperature derating
 z = P.dev.thermal; F = inv.foster_fit(z.t_s(:), z.zth_K_W(:), z.rth_jc_K_W.value);
 op = inv.opsolve(P, 300, 1500);

@@ -26,6 +26,15 @@ classdef ResultsTest < matlab.unittest.TestCase
             s = jsondecode(fileread(fullfile(tc.R, "p1_svpwm_crosscheck.json")));
             tc.verifyEqual(s.sector_mismatches, 0); tc.verifyLessThan(s.max_abs_duty_diff, 1e-6);
         end
+        function overvoltageRunsStartInSteadyState(tc)
+            s = jsondecode(fileread(fullfile(tc.R, "faults_matlab.json")));
+            for a = ["none", "inhibit", "asc"]
+                tc.verifyEqual(s.(a).torque_before_fault_Nm, -150, "RelTol", 0.02);
+            end
+            tc.verifyGreaterThan(s.none.vdc_peak_V, 1200);
+            tc.verifyLessThan(s.asc.vdc_peak_V, s.inhibit.vdc_peak_V);
+            tc.verifyLessThan(s.inhibit.vdc_peak_V, 1200);
+        end
         function dcLinkRmsAgrees(tc)
             s = jsondecode(fileread(fullfile(tc.R, "dc_link_sizing.json")));
             tc.verifyEqual(s.icap_rms_switched_A, s.icap_rms_analytic_A, "RelTol", 0.03);

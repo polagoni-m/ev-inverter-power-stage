@@ -72,6 +72,12 @@ def test_overvoltage_protection_ordering():
     assert s["asc"]["vdc_peak_V"] < s["inhibit"]["vdc_peak_V"] < s["none"]["vdc_peak_V"]
 
 
+def test_overvoltage_runs_start_in_steady_state():
+    s = load("faults_matlab.json")
+    for action in ("none", "inhibit", "asc"):
+        assert s[action]["torque_before_fault_Nm"] == pytest.approx(-150, rel=0.02)
+
+
 def test_dead_time_compensation_reduces_voltage_error():
     r = [x for x in rows("dead_time_effect.csv") if float(x["dead_time_ns"]) == 250]
     for op in {(x["T_Nm"], x["n_rpm"]) for x in r}:

@@ -36,6 +36,23 @@ classdef SwitchedModelTest < matlab.unittest.TestCase
             A = inv.loss_analytic(tc.P, op.I, 800, 100);
             tc.verifyEqual(A.total_W, R.loss.total_W, "RelTol", 0.05);
         end
+        function steadyStartHoldsTorque(tc)
+            % no start-up transient: the torque stays at the request from the first period on
+            op = inv.opsolve(tc.P, -150, 4000, 0.9*tc.P.sys.Vdc);
+            R = inv.sim_switched(tc.P, struct("n_rpm", 4000, "idq_fun", @(t) [op.id op.iq], "init", [op.id op.iq], ...
+                "steady", true, "vdc_dyn", true, "tend", 0.01));
+            tc.verifyEqual(mean(R.log.Te), -150, "RelTol", 0.02);
+            tc.verifyLessThan(max(hypot(R.log.id, R.log.iq)), 1.1*op.I);
+        end
+        function inhibitedLegsBlockBelowTheBus(tc)
+            % pulses off and line EMF below the bus: the current dies out and no charge is pumped
+            op = inv.opsolve(tc.P, -150, 4000, 0.9*tc.P.sys.Vdc);
+            R = inv.sim_switched(tc.P, struct("n_rpm", 4000, "idq_fun", @(t) [op.id op.iq], "init", [op.id op.iq], ...
+                "steady", true, "vdc_dyn", true, "t_open", 0.002, "ov_action", "inhibit", "tend", 0.012));
+            k = R.log.t > 0.008;
+            tc.verifyLessThan(max(hypot(R.log.id(k), R.log.iq(k))), 1);
+            tc.verifyLessThan(max(R.log.vdc(k)) - min(R.log.vdc(k)), 1);
+        end
         function deadTimeCompensationReducesError(tc)
             op = inv.opsolve(tc.P, 50, 300); fe = 20;
             base = struct("ctrl", "open", "vdq", [op.vd op.vq], "n_rpm", 300, "init", [op.id op.iq], ...
