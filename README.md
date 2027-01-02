@@ -181,11 +181,11 @@ switched simulation books the datasheet energy at every actual edge:
 
 **Thermal network** ([`thermal_summary.json`](results/thermal_summary.json)):
 - A 3-term Foster network is fitted to the Fig. 21 Z_th curve: R = 0.0029 / 0.0375 / 0.1895 K/W, tau = 0.54 us / 0.17 ms / 11.6 ms, RMS log error 0.009.
-- At 250 A peak phase current (one device, 65 C coolant) the T_j ripple grows from 6.5 K at 100 Hz output frequency to 37 K at 0.5 Hz, where the peak is 118 C. At standstill one phase carries its peak current continuously and that device settles at 158 C with 250 A and 123 C with the 202 A that 400 N m needs, so holding 250 A at zero speed needs current derating to stay under the 150 C design limit.
+- At 250 A peak phase current (one device, 65 C coolant) the T_j ripple grows from 6.5 K at 100 Hz output frequency to 37 K at 0.5 Hz, where the peak is 118 C. At standstill one phase carries its peak current continuously and that device settles at 158 C with 250 A and 123 C with 202 A, which gives 400 N m in this linear motor model (the tested motor needed 250 A). Holding 250 A at zero speed therefore needs current derating to stay under the 150 C design limit.
 
 **DC link** ([`dc_link_sizing.json`](results/dc_link_sizing.json)):
 - Worst-case capacitor ripple current, at 400 N m / 1500 rpm: 83.3 A rms by Kolar's formula and 83.0 A rms in the switched simulation.
-- With the chosen 500 uF the simulated ripple at that point is 2.62 V peak-peak, against a limit of 8 V. The ripple voltage is largest at another point, 400 N m / 2500 rpm: 3.23 V peak-peak. Over the whole map the 8 V limit needs at least 201 uF, so 500 uF leaves a factor of 2.5.
+- With the chosen 500 uF the simulated ripple at that point is 2.62 V peak-peak, against a limit of 8 V. The ripple voltage is largest at another point, 400 N m / 2500 rpm: 3.23 V peak-peak. Over the motoring map (250 rpm steps) the 8 V limit needs 201 uF, so 500 uF is more than twice the minimum.
 
 ### 5. Field-oriented control on the switched model ([`foc_design.json`](results/foc_design.json))
 
@@ -251,7 +251,7 @@ count.
   - shoot-through;
   - gate ringing and Miller turn-on;
   - DC-link overvoltage when the contactor opens in regeneration. From steady -150 N m braking at 4000 rpm the unprotected bus passes the 1200 V device rating 3.25 ms after the contactor opens and keeps rising. With the 900 V trip, active short circuit holds it at 905 V and switching all gates off at 975 V ([`faults_matlab.json`](results/faults_matlab.json));
-  - overtemperature after a loss of coolant flow. Without derating, T_j passes 175 C after 24.2 s; with derating it stays below 150 C for 53 s, while the coolant warms from 65 to 118 C. In a longer run to 100 s after the fault it follows the coolant to 165 C and never reaches 175 C;
+  - overtemperature after a loss of coolant flow. Without derating, T_j passes 175 C after 24.2 s; with derating it stays below 150 C for 53 s, while the coolant warms from 65 to 118 C. In a longer run to 100 s after the fault it follows the coolant to 165 C, still below the 175 C rating;
   - short circuit with DESAT.
 - [`docs/requirements.md`](docs/requirements.md): requirements with IDs, verification method and result file.
 - [`docs/dfmea.md`](docs/dfmea.md): DFMEA-style sheet with S/O/D/RPN, mitigation and simulation evidence.
@@ -276,7 +276,7 @@ docs/            requirements, DFMEA, fault catalogue, gate driver/module, stand
 MATLAB (local; needs the toolboxes listed above):
 
 ```
-matlab -batch "addpath('matlab/scripts'); run_all"        % all stages, about 15 min
+matlab -batch "addpath('matlab/scripts'); run_all"        % all stages, 8 to 15 min on a laptop
 matlab -batch "addpath('matlab/scripts'); run_tests"      % writes results/matlab_test_results.txt
 ```
 
@@ -297,6 +297,7 @@ python -m spice.invspice.studies --out /tmp/spice     # re-run all ngspice studi
   - SVPWM against the P1 C vectors and the 1/sqrt(3) limit;
   - motor operating points and MTPA;
   - closed-loop tracking and the energy balance of the switched model;
+  - the steady start of the fault runs and the blocking of the diodes with pulses inhibited;
   - the analytic vs switched loss agreement;
   - dead-time compensation;
   - the committed summary files.

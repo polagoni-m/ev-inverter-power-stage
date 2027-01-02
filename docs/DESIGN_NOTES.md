@@ -128,8 +128,8 @@ $$I_{C,rms} = I\,\sqrt{2M\Big(\frac{\sqrt{3}}{4\pi} + \cos^2\varphi\,\Big(\frac{
 
 The minimum capacitance is the largest charge swing per switching period divided by the 8 V peak-to-peak limit.
 The point with the largest capacitor current is not the point with the largest swing, so `charge_swing.m` searches
-the swing over the same torque/speed map (sinusoidal currents, duties held over one period), and the switched
-simulation confirms the ripple at the point it finds.
+the swing over the same motoring torque/speed map in 250 rpm steps (sinusoidal currents, duties held over one
+period), and the switched simulation confirms the ripple at the point it finds (3.23 V against 3.21 V).
 
 ## Design choices
 

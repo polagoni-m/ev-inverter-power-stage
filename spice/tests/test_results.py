@@ -44,7 +44,9 @@ def test_efficiency_map_consistent():
 def test_dc_link_rms_switched_matches_analytic():
     s = load("dc_link_sizing.json")
     assert s["icap_rms_switched_A"] == pytest.approx(s["icap_rms_analytic_A"], rel=0.03)
-    assert s["c_dc_uF"] > s["c_min_for_8V_pp_uF"]
+    w = s["swing_worst_case"]
+    assert s["c_dc_uF"] > w["c_min_for_8V_pp_uF"] > 1.2 * s["c_min_for_8V_pp_uF"]
+    assert w["vdc_ripple_pp_switched_V"] < 8
 
 
 def test_foster_network_sums_to_rthjc():

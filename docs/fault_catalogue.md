@@ -92,7 +92,8 @@ simulated:
   depends strongly on the current at the moment of the trip.
 - Active short circuit (ASC, all three low-side switches on): the current circulates in the
   motor and the bus stops rising: peak 905 V; the current reaches 699 A peak (above
-  the 202 A peak used for the 400 N m point) and decays with the stator time constant.
+  the 202 A peak used for the 400 N m point), then oscillates with the stator time constant towards
+  about 326 A, which keeps circulating while the motor turns.
 
 **8D note.**
 - D2 Problem: DC-link overvoltage above the device rating after a contactor opening while
@@ -102,13 +103,15 @@ simulated:
   absorbs (1200^2 - 800^2)/2 * 500e-6 = 200 J before reaching 1200 V, which a 60 kW
   regenerating drive supplies in about 3 ms. With pulse inhibit, the energy in the stator current
   still goes into the capacitor.
-- D5 Corrective action: ASC as the safe state at high speed, pulse inhibit only below the
-  speed where the back-EMF is under the bus voltage and the stator energy is small; the
-  ASC current (699 A peak) must be within the device's pulsed current rating and the motor's
-  demagnetisation limit (both open items).
+- D5 Corrective action: ASC as the safe state, because it stops the bus almost at the trip level
+  (905 V) whatever energy is stored in the stator. Pulse inhibit also stays below 1200 V at this
+  point (975 V), because the back-EMF is under the bus voltage; it must be checked at every point
+  where it is used. With equal sharing the 699 A peak is 233 A per device, below the data sheet's
+  321 A pulsed rating (25 C case, pulse length limited by T_j). Current sharing and the motor's demagnetisation limit are open items.
 - D6 Implementation: `ov_action = "asc"` option in `matlab/+inv/sim_switched.m`.
 - D7 Prevention: `spice/tests/test_results.py::test_overvoltage_protection_ordering` checks
-  that ASC < inhibit < unprotected in the committed results.
+  that ASC < inhibit < unprotected in the committed results, and
+  `test_overvoltage_runs_start_in_steady_state` that the torque before the fault is within 2 % of the request.
 
 ## F4 - Over-temperature / thermal runaway after coolant-flow loss
 
@@ -117,15 +120,15 @@ This is modelled as the case-to-coolant thermal resistance rising x6 (0.35 to 2.
 device) and the coolant warming at 1 K/s; both are an assumed fault profile, not data. The
 junction temperature is the datasheet-fitted 3-term Foster network (sum 0.23 K/W) plus a
 1 s case-to-coolant lag, driven by the loss model with R_DS(on)(T_j) and E_sw(T_j) from the
-data sheet. Without derating T_j crosses 175 C 24.2 s after the fault and reaches 213 C at
-60 s (`results/faults_matlab.json`, `derating_false`).
+data sheet. Without derating T_j crosses 175 C 24.2 s after the fault and reaches 213 C 50 s
+after it (`results/faults_matlab.json`, `derating_false`).
 
 **Detection / protection.** An NTC on the cold plate (2 s lag, assumed) plus the loss model
 gives a junction estimate; the current is derated linearly from 100 % at 140 C to 0 % at
 160 C. With derating T_j stays below 150 C for 53 s after the fault; at 50 s the current
 is down to 94.3 A peak, 56 % of the 166.9 A request (`derating_true`). The assumed coolant warms
 without limit, so derating buys time rather than a steady state: 100 s after the fault the coolant and
-the junction are both at 165 C and the current is zero. T_j does not reach 175 C in that run.
+the junction are both at 165 C and the current is zero. T_j is still below the 175 C rating there.
 
 **Thermal runaway check.** The loop gain dP/dT_j x R_th at 150 C with the faulted thermal path
 is 0.28 (`F4_loop_gain_dP_dT_Rth`), below 1: the R_DS(on) rise with temperature amplifies

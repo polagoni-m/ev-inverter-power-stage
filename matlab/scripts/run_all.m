@@ -1,5 +1,5 @@
 function run_all(stage)
-%RUN_ALL Regenerate every MATLAB result under results/ (about 10 min on a laptop).
+%RUN_ALL Regenerate every MATLAB result under results/ (8 to 15 min on a laptop).
 %   run_all            - everything
 %   run_all("losses")  - one stage: device, modulation, deadtime, foc, losses, thermal,
 %                        dclink, npc, faults, p1
