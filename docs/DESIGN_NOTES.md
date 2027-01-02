@@ -155,7 +155,7 @@ divided by the 8 V peak-to-peak limit.
 - Everything is simulation. Switching energies are the vendor's measured curves scaled to voltage, temperature and
   gate resistance; there is no double-pulse measurement of this design and no EMI analysis.
 - The ngspice model is behavioural, a 25 C model, with reverse recovery turned off (E_on underestimated), no
-  self-heating (the short-circuit current is an upper bound) and no avalanche.
+  self-heating (the short-circuit current is an estimate, extrapolated beyond the 250 A fit) and no avalanche.
 - The motor model is linear (no saturation or cross-coupling). Ld, Rs, J and B are labelled assumptions in
   [`data/motor_and_system.json`](../data/motor_and_system.json); motor losses are not in the efficiency.
 - Coolant temperature, case-to-coolant thermal resistance, battery impedance and the two fault profiles are
@@ -169,7 +169,7 @@ divided by the 8 V peak-to-peak limit.
 | Headline result | Producing code | Output file |
 |---|---|---|
 | SVPWM bus utilisation gain 15.47 % (theory 15.47 %) | `run_all.m` `stage_modulation` | [`results/modulation_summary.json`](../results/modulation_summary.json) |
-| Current THD SPWM vs SVPWM at 4200 rpm: 2.71 % vs 2.23 % | `run_all.m` `stage_modulation` | [`results/modulation_thd.csv`](../results/modulation_thd.csv) |
+| Current THD SPWM vs SVPWM at 4200 rpm (above SPWM's linear limit): 2.71 % vs 2.23 % | `run_all.m` `stage_modulation` | [`results/modulation_thd.csv`](../results/modulation_thd.csv) |
 | P1 SVPWM cross-check: 168 vectors, max duty difference 1.08e-7, 0 sector mismatches | `run_all.m` `stage_p1` | [`results/p1_svpwm_crosscheck.json`](../results/p1_svpwm_crosscheck.json) |
 | VDMOS fit: R_DS(on) 16.00 mOhm, Q_g 209 nC vs 223 nC | `spice/invspice/studies.py` | [`results/spice/spice_summary.json`](../results/spice/spice_summary.json) |
 | V_DS peak 1039 V and turn-off dv/dt 99 V/ns at 2.5 ohm / 20 nH | `spice/invspice/studies.py` | [`results/spice/overshoot_dvdt_vs_rg_lloop.csv`](../results/spice/overshoot_dvdt_vs_rg_lloop.csv) |
@@ -178,11 +178,11 @@ divided by the 8 V peak-to-peak limit.
 | DESAT soft turn-off 948 V vs hard 2257 V | `spice/invspice/studies.py` | [`results/spice/short_circuit_desat.csv`](../results/spice/short_circuit_desat.csv) |
 | Dead-time voltage error at 50 N m / 300 rpm: -14.4 % uncompensated, -1.23 % compensated | `run_all.m` `stage_deadtime` | [`results/dead_time_effect.csv`](../results/dead_time_effect.csv) |
 | Analytic vs switched loss: 159.8 W vs 157.0 W (+1.78 %) at 100 N m / 2000 rpm | `run_all.m` `stage_losses` | [`results/loss_crosscheck.csv`](../results/loss_crosscheck.csv) |
-| Efficiency max 99.79 %, 99.32 % at 100 N m / 2000 rpm; T_j max 96.5 C | `run_all.m` `stage_losses` | [`results/efficiency_summary.json`](../results/efficiency_summary.json) |
+| Efficiency 99.32 % at 100 N m / 2000 rpm; T_j max over the map (cycle average) 96.5 C | `run_all.m` `stage_losses` | [`results/efficiency_summary.json`](../results/efficiency_summary.json) |
 | Foster fit RMS log error 0.009; T_j ripple 37 K at 0.5 Hz | `run_all.m` `stage_thermal` | [`results/thermal_summary.json`](../results/thermal_summary.json) |
-| Capacitor ripple 83.3 A (Kolar) vs 83.0 A (switched); C_min 159 uF; 2.62 V pp at 500 uF | `run_all.m` `stage_dclink` | [`results/dc_link_sizing.json`](../results/dc_link_sizing.json) |
+| Capacitor ripple 83.3 A (Kolar) vs 83.0 A (switched); 2.62 V pp at 500 uF; C_min 159 uF at that point | `run_all.m` `stage_dclink` | [`results/dc_link_sizing.json`](../results/dc_link_sizing.json) |
 | Current loops: 1000 Hz, phase margin 63.0 deg, gain margin 10.5 dB; speed loop 10.3 Hz, 74.0 deg | `run_all.m` `stage_foc` | [`results/foc_design.json`](../results/foc_design.json) |
 | Field weakening at 6000 rpm: 100.1 N m with FW, -270 N m without | `run_all.m` `stage_foc` | [`results/foc_design.json`](../results/foc_design.json) |
 | 2-level vs ANPC loss at 100 N m / 2000 rpm: 172 W vs 120 W | `run_all.m` `stage_npc` | [`results/npc_trade.json`](../results/npc_trade.json), [`results/npc_trade_losses.csv`](../results/npc_trade_losses.csv) |
-| DC-link overvoltage peak 1443 V / 1255 V / 928 V (none / inhibit / ASC) | `run_all.m` `stage_faults` | [`results/faults_matlab.json`](../results/faults_matlab.json) |
+| DC-link overvoltage from a 460 A start: passes 1200 V unprotected, 1255 V with pulse inhibit, 928 V with ASC | `run_all.m` `stage_faults` | [`results/faults_matlab.json`](../results/faults_matlab.json) |
 | 25 of 25 MATLAB tests pass | `matlab/scripts/run_tests.m` | [`results/matlab_test_results.txt`](../results/matlab_test_results.txt) |

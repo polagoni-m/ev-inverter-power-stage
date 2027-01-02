@@ -75,15 +75,21 @@ clamp (0 V bias + clamp: 1.89 V peak; -4 V + clamp: -2.55 V).
 ## F3 - DC-link overvoltage during regeneration (load dump)
 
 **Symptom (simulated).** The motor regenerates -150 N m at 4000 rpm into the 800 V bus. At
-10 ms the battery contactor opens. Without protection the 500 uF DC link reaches 1443 V,
-above the 1200 V device rating, 2.5 ms after the opening (the run is stopped there) (`results/faults_matlab.json`, `none`).
+10 ms the battery contactor opens. Without protection the 500 uF DC link passes the 1200 V device
+rating and keeps rising (1443 V after 2.5 ms, where the run stops) (`results/faults_matlab.json`, `none`).
+
+**Starting point of this run.** The controller starts from empty integrators at the voltage limit and
+does not settle before the contactor opens: the motor current is then about 460 A, where steady
+-150 N m braking needs about 101 A. The voltages below belong to that harsher start. By energy balance,
+steady braking (62 kW into 500 uF) gives about 1120 V after 2.5 ms and passes 1200 V after about 3.2 ms.
 
 **Detection / protection.** The DC-link voltage is sampled every PWM period and compared with
 the 900 V trip level. The trip occurs 0.15 ms after the contactor opens. Two responses were
 simulated:
 - Pulse inhibit (all gates off): the motor back-EMF (850 V line-line peak at 6000 rpm, 567 V
   at 4000 rpm) is below the bus voltage, but the stored stator current freewheels through
-  the body diodes into the capacitor: peak 1255 V, still above 1200 V.
+  the body diodes into the capacitor: 1255 V from the 460 A start. The result depends strongly on
+  the current at the moment of the trip.
 - Active short circuit (ASC, all three low-side switches on): the current circulates in the
   motor and the bus stops rising: peak 928 V; the phase current reaches 706 A peak (above
   the 202 A peak used for the 400 N m point) and decays with the stator time constant.
@@ -94,8 +100,8 @@ simulated:
 - D3 Containment: OV trip at 900 V with ASC as the reaction.
 - D4 Root cause: the regenerated power has no path once the battery disconnects; 500 uF
   absorbs (1200^2 - 800^2)/2 * 500e-6 = 200 J before reaching 1200 V, which a 60 kW
-  regenerating drive supplies in about 3 ms. Pulse inhibit does not stop the freewheeling
-  stator current.
+  regenerating drive supplies in about 3 ms. With pulse inhibit, the energy in the stator current
+  still goes into the capacitor.
 - D5 Corrective action: ASC as the safe state at high speed, pulse inhibit only below the
   speed where the back-EMF is under the bus voltage and the stator energy is small; the
   ASC current (706 A peak) must be within the device's pulsed current rating and the motor's
@@ -116,8 +122,9 @@ data sheet. Without derating T_j crosses 175 C 24.2 s after the fault and reache
 
 **Detection / protection.** An NTC on the cold plate (2 s lag, assumed) plus the loss model
 gives a junction estimate; the current is derated linearly from 100 % at 140 C to 0 % at
-160 C. With derating T_j peaks at 149.3 C and the current settles at 94.3 A peak, 56 % of
-the 166.9 A request (`derating_true`).
+160 C. With derating T_j stays below 150 C for the 50 s simulated after the fault, with the current
+reduced to 94.3 A peak by then, 56 % of the 166.9 A request (`derating_true`). The assumed coolant
+keeps warming (115 C at the end of the run), so both are still moving slowly.
 
 **Thermal runaway check.** The loop gain dP/dT_j x R_th at 150 C with the faulted thermal path
 is 0.28 (`F4_loop_gain_dP_dT_Rth`), below 1: the R_DS(on) rise with temperature amplifies
@@ -141,12 +148,13 @@ operating point; the over-temperature is driven by the loss of cooling.
 
 **Symptom (simulated).** Turning the high side on into a shorted low side at 800 V gives a
 1626 A peak per device in the behavioural model. The behavioural VDMOS has no self-heating and
-its transfer curve is fitted only up to 250 A, so this peak is an upper bound; the data sheet
+its transfer curve is fitted only up to 250 A, so this peak is an extrapolated estimate; the data sheet
 gives no short-circuit current or withstand time for this part.
 
 **Detection / protection.** UCC21750-class DESAT: 200 ns leading-edge blanking + 140 ns
 (typ) / 230 ns (max) deglitch + 200 / 300 ns DESAT-to-output = 540 ns typ / 730 ns max to
-start turn-off. With the 400 mA soft turn-off (modelled as 47.5 ohm) V_DS peaks at 948 V and
+start turn-off, plus the charge time of the DESAT blanking capacitor, which is still to be chosen.
+The simulation applies this delay as a fixed time. With the 400 mA soft turn-off (modelled as 47.5 ohm) V_DS peaks at 948 V and
 the device dissipates 0.41 J (typ) / 0.51 J (max delay). A hard turn-off of the same current
 through 2.5 ohm gives 2257 V (no avalanche modelled). Without protection for 3 us the energy
 is 1.65 J (`results/spice/short_circuit_desat.csv`).
@@ -159,7 +167,7 @@ is 1.65 J (`results/spice/short_circuit_desat.csv`).
   short-circuit withstand time is short (3 us at 800 V for the CoolSiC module used as a
   reference, data sheet FS03MR12A6MA1LB Rev. 1.00); L * di/dt at a hard turn-off of kA-level
   current exceeds the 1200 V rating.
-- D5 Corrective action: GD-3 (detection + turn-off start < 1 us, 730 ns max simulated) and
+- D5 Corrective action: GD-3 (fast detection and turn-off start; 730 ns max simulated, plus the charge time of the DESAT blanking capacitor) and
   GD-4 (soft turn-off).
 - D6 Implementation: driver selection (UCC21750 class) and DESAT diode/resistor network.
 - D7 Prevention: the short-circuit study runs in CI; a device with a specified withstand time

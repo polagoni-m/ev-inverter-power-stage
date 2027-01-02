@@ -31,7 +31,7 @@ are datasheet-derived estimates. Every number below comes from a file committed 
 | Motor assumptions | Ld 0.6 mH, Rs 30 mOhm, J 0.05 kg m^2, B 0.005 N m s; linear (no saturation) | labelled ASSUMPTION in the JSON |
 | Cooling (assumed) | coolant 65 C, case-to-coolant 0.35 K/W per device | assumption |
 
-**Why 800 V.** For the same power, 800 V carries half the current of 400 V, so I^2R losses in
+**Why 800 V.** For the same power and a motor wound for it, 800 V carries half the current of 400 V, so I^2R losses in
 the devices and cables drop to a quarter. 1200 V SiC is the natural device class for it (67 %
 voltage utilisation). An 800 V bus also matches high-power DC charging. The cost is 1200 V
 devices, larger insulation distances and higher dv/dt stress on the machine.
@@ -83,7 +83,7 @@ Open-loop switched simulation, ideal switches, no dead time.
 | Max linear line-line fundamental | 0.8659 V_dc | 0.99984 V_dc |
 | Bus utilisation gain | | **15.47 %** (theory 2/sqrt(3) - 1 = 15.47 %) |
 | Current THD, 100 N m / 2000 rpm (m = 0.43) | 1.56 % | 1.52 % |
-| Current THD, 100 N m / 4200 rpm (m = 0.91) | 2.71 % | 2.23 % |
+| Current THD, 100 N m / 4200 rpm (m = 0.91, above SPWM's linear limit) | 2.71 % | 2.23 % |
 
 The SVPWM function is a line-by-line port of `foc_svpwm()` from the P1 motor-controller
 firmware (`lib/foc/src/foc_math.c`, branch `foc`). The C code was compiled to generate 168 test
@@ -127,7 +127,7 @@ monotonic in the loop inductance: at 2.5 ohm it is 75 / 74 / 99 / 40 / 156 V/ns 
 Other ngspice studies:
 
 - **Gate ringing** ([`gate_ringing_map.csv`](results/spice/gate_ringing_map.csv)): only R_G,ext = 0 ohm with a gate loop of 20 nH or more goes below the -8 V limit (-8.19 V at 20 nH, -10.6 V at 40 nH).
-- **Miller-induced turn-on** ([`miller_turn_on.csv`](results/spice/miller_turn_on.csv)): the peak gate voltage of the off-state device is:
+- **Miller-induced turn-on** ([`miller_turn_on.csv`](results/spice/miller_turn_on.csv)): the peak voltage at the gate pin of the off-state device, with 0 ohm on the switching device and 10 ohm on the off-state device (harsher than the 2.5 ohm design), is:
 
   | Off-state bias | Miller clamp | Peak V_GS |
   |---|---|---|
@@ -174,19 +174,18 @@ switched simulation books the datasheet energy at every actual edge:
 | 150 N m / 5000 rpm | 310.0 W | 303.1 W | +2.29 % |
 
 **Efficiency and junction-temperature map** ([`efficiency_summary.json`](results/efficiency_summary.json), [`efficiency_map.csv`](results/efficiency_map.csv)):
-- Inverter efficiency (motor losses excluded): maximum 99.79 % at 5250 rpm / 10 N m; 99.32 % at 100 N m / 2000 rpm; 98.50 % at 400 N m / 1000 rpm.
-- T_j is solved as a fixed point with R_DS(on)(T_j). Its maximum over the map is 96.5 C, and no point exceeds 150 C.
+- Inverter efficiency (motor losses excluded): 99.32 % at 100 N m / 2000 rpm; 98.50 % at 400 N m / 1000 rpm. Below 20 A per device the data sheet gives no switching energy, so light-load values in the map are extrapolated.
+- T_j is solved as a fixed point with R_DS(on)(T_j). Its maximum over the map (average over the electrical cycle, 250 rpm and above) is 96.5 C, and no point exceeds 150 C.
 
 ![efficiency](results/figures/efficiency_tj_map.png)
 
 **Thermal network** ([`thermal_summary.json`](results/thermal_summary.json)):
 - A 3-term Foster network is fitted to the Fig. 21 Z_th curve: R = 0.0029 / 0.0375 / 0.1895 K/W, tau = 0.54 us / 0.17 ms / 11.6 ms, RMS log error 0.009.
-- At 250 A peak phase current (one device, 65 C coolant) the T_j ripple grows from 6.5 K at 100 Hz output frequency to 37 K at 0.5 Hz. The near-stall case is the thermal worst case.
+- At 250 A peak phase current (one device, 65 C coolant) the T_j ripple grows from 6.5 K at 100 Hz output frequency to 37 K at 0.5 Hz, where the peak is 118 C. Holding torque at standstill is hotter still and is not simulated.
 
 **DC link** ([`dc_link_sizing.json`](results/dc_link_sizing.json)):
 - Worst-case capacitor ripple current, at 400 N m / 1500 rpm: 83.3 A rms by Kolar's formula and 83.0 A rms in the switched simulation.
-- An 8 V peak-peak ripple limit needs at least 159 uF.
-- With the chosen 500 uF the simulated ripple is 2.62 V peak-peak.
+- With the chosen 500 uF the simulated ripple at that point is 2.62 V peak-peak, against a limit of 8 V. The 8 V limit alone would need 159 uF there, and more at speeds with a larger charge swing.
 
 ### 5. Field-oriented control on the switched model ([`foc_design.json`](results/foc_design.json))
 
@@ -251,8 +250,8 @@ count.
 - [`docs/fault_catalogue.md`](docs/fault_catalogue.md): five simulated faults, each with its symptom, detection/protection response and an 8D-style note:
   - shoot-through;
   - gate ringing and Miller turn-on;
-  - DC-link overvoltage when the contactor opens in regeneration. Peak bus voltage is 1443 V unprotected, 1255 V with pulse inhibit and 928 V with active short circuit ([`faults_matlab.json`](results/faults_matlab.json));
-  - overtemperature after a loss of coolant flow. Without derating, T_j passes 175 C after 24.2 s; with derating the peak is 149.3 C;
+  - DC-link overvoltage when the contactor opens in regeneration. Unprotected, the bus passes the 1200 V device rating within milliseconds and keeps rising; active short circuit holds it below 930 V. The run starts from a control transient with about 460 A in the motor, harsher than steady -150 N m braking (about 101 A) ([`faults_matlab.json`](results/faults_matlab.json));
+  - overtemperature after a loss of coolant flow. Without derating, T_j passes 175 C after 24.2 s; with derating it stays below 150 C for the 50 s simulated after the fault, while the coolant warms to 115 C;
   - short circuit with DESAT.
 - [`docs/requirements.md`](docs/requirements.md): requirements with IDs, verification method and result file.
 - [`docs/dfmea.md`](docs/dfmea.md): DFMEA-style sheet with S/O/D/RPN, mitigation and simulation evidence.
@@ -322,7 +321,7 @@ python -m spice.invspice.studies --out /tmp/spice     # re-run all ngspice studi
   - behavioural, not the vendor's model;
   - reverse recovery is turned off, so E_on is underestimated;
   - no self-heating, so the short-circuit current (1626 A per device in the model) is an
-    upper bound;
+    estimate, extrapolated beyond the 250 A fit range;
   - no avalanche.
 - **Motor model:**
   - linear (no saturation or cross-coupling). It reaches 400 N m at 202 A, while ORNL needed
